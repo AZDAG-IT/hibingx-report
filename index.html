@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hệ thống tự động hoá vận hành HiBingX & công cụ BD · 12/2026</title>
+<style>
+:root{--bg:#0a0f1c;--line:#1e2a44;--text:#e6ebf5;--muted:#8fa0bb;--mine:#2dd4bf;--team:#64748b;--src:#60a5fa;--ai:#a78bfa;--out:#f5b942;--gate:#f472b6;--bad:#f87171}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(1100px 520px at 8% -12%,#14254a 0,transparent 62%),radial-gradient(900px 500px at 100% 0,#1a1438 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.55 "Segoe UI",Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:22px 32px 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.subtitle{color:var(--muted);font-size:13px;margin-top:3px;max-width:760px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{background:linear-gradient(180deg,#131d31,#0f1727);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:118px}
+.kpi b{display:block;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted);font-size:11.5px}
+nav{display:flex;gap:6px;padding:10px 32px 4px;flex-wrap:wrap}
+nav button{font:inherit;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;transition:color .2s,border-color .2s}
+nav button:hover{color:var(--text);border-color:#33456b}
+nav button.on{color:#06231f;background:var(--mine);border-color:var(--mine);font-weight:600}
+main{padding:10px 32px 30px}
+.view{display:none}.view.on{display:grid}
+.card{background:linear-gradient(180deg,rgba(18,27,45,.92),rgba(13,20,35,.92));border:1px solid var(--line);border-radius:16px}
+svg{width:100%;height:auto;display:block;user-select:none}
+#v-ov{grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+#v-ft{grid-template-columns:270px minmax(0,1fr);gap:16px}
+#v-sc,#v-op{grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+.pad{padding:16px 18px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 18px 0;color:var(--muted);font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+h3{margin:0 0 8px;font-size:15.5px}
+p{margin:0 0 10px;color:#c9d3e6}
+.muted{color:var(--muted)}
+ul{margin:6px 0 10px;padding-left:18px;color:#c9d3e6}li{margin:4px 0}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-right:4px;white-space:nowrap}
+.tag.ok{border-color:rgba(45,212,191,.5);color:var(--mine)}
+.tag.warn{border-color:rgba(245,185,66,.5);color:var(--out)}
+.tag.off{border-color:rgba(148,163,184,.4);color:#a3b1c6}
+.tag.me{border-color:rgba(167,139,250,.55);color:var(--ai)}
+.btn{display:inline-block;margin-top:4px;font:inherit;font-size:12.5px;color:#06231f;background:var(--mine);border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}
+.flist{display:flex;flex-direction:column;gap:5px;padding:12px;max-height:860px;overflow:auto}
+.flist .grp{color:var(--muted);font-size:11px;letter-spacing:1.4px;font-weight:600;margin:8px 4px 2px}
+.flist button{font:inherit;text-align:left;color:var(--text);background:#0e1626;border:1px solid var(--line);border-radius:11px;padding:8px 11px;cursor:pointer;transition:border-color .2s}
+.flist button small{display:block;color:var(--muted);font-size:11.5px}
+.flist button:hover{border-color:#33456b}
+.flist button.on{border-color:var(--mine);background:rgba(45,212,191,.08)}
+.flist .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.fhead{padding:16px 20px 0}
+.fhead h2{margin:0 0 4px;font-size:17px}
+.fhead p{max-width:1050px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 20px 6px}
+.fact{background:#0c1424;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.fact small{display:block;color:var(--muted);font-size:11px;letter-spacing:.6px;text-transform:uppercase}
+.fact span{font-size:13px}
+.caption{margin:0 20px 18px;padding:10px 14px;border-radius:10px;background:#0b1322;border:1px solid var(--line);min-height:44px;color:#d7e0f0}
+.caption b{color:var(--mine)}
+.find{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;background:#0d1525}
+.find b{display:block;margin-bottom:2px}
+.find.warn{border-left:3px solid var(--out)}.find.info{border-left:3px solid var(--src)}.find.ok{border-left:3px solid var(--mine)}
+footer{color:var(--muted);font-size:12px;padding:0 32px 24px}
+.colbg{fill:rgba(255,255,255,.018);stroke:rgba(255,255,255,.04)}
+.colh{fill:#7f90ad;font-size:11px;font-weight:600;letter-spacing:1.6px}
+.nt{fill:#eef3fb;font-size:13.5px;font-weight:600}
+.ns{fill:#93a3bd;font-size:11.2px}
+.badge{font-size:10.5px;font-weight:600}
+.nw,.ew{transition:opacity .25s}
+.hovering .nw:not(.hl),.hovering .ew:not(.hl){opacity:.12}
+.nw{cursor:default}.nw.click{cursor:pointer}
+.elab{font-size:11px;fill:#cdd6e6}
+.fnode rect.box{transition:stroke-width .25s}
+.fnode.act rect.box{stroke-width:2.6;filter:url(#glow)}
+.fw{transition:opacity .3s}
+.story .fw:not(.act){opacity:.5}
+.srcbox{margin:4px 20px 8px;border:1px solid #23314f;border-radius:12px;background:#0b1322;padding:10px 14px 12px}
+.srch{font:700 11.5px ui-monospace,Consolas,monospace;letter-spacing:2px;color:var(--mine);margin-bottom:8px}
+.srcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 22px;font-size:13px}
+.srcgrid small{display:block;color:var(--muted);font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px}
+.srcgrid .wide{grid-column:1/-1}
+.srcgrid a,.tbl a{color:#7cc4ff;text-decoration:none}.srcgrid a:hover,.tbl a:hover{text-decoration:underline}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:12px;color:#e2e8f0;background:#131c2f;border:1px solid #23314f;border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.cmd{margin-bottom:5px}.cmd .muted{display:block;font-size:11.5px}
+#v-src,#v-fix{grid-template-columns:minmax(0,1fr)}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mine);margin-right:7px;box-shadow:0 0 0 0 rgba(45,212,191,.6);animation:pulse 2s infinite}
+.ldot.stale{background:#94a3b8;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+.livebox{border:1px solid rgba(45,212,191,.35);border-radius:10px;padding:8px 12px;background:rgba(45,212,191,.04)}
+.svcboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.svc{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#0b1322;font-size:13px}
+.svc i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:#94a3b8}
+.svc.up i{background:var(--mine)}.svc.down{border-color:rgba(248,113,113,.6)}.svc.down i{background:var(--bad)}.svc.info i{background:var(--src)}
+.svc span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.stp{border:1px solid var(--line);border-radius:12px;background:#0b1322;padding:12px 14px;font-size:13px;position:relative}
+.stp i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mine);color:#06231f;font-weight:700;margin-right:8px}
+.stp b{font-size:14px}.stp span{display:block;margin-top:8px;color:#c9d3e6;line-height:1.7}
+.fixrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:14px;padding:6px 0;border-top:1px dashed #1e2a44}
+.fixrow:first-of-type{border-top:0}.fixrow b{font-weight:600;color:#fbd38d}.fixrow span{color:#c9d3e6}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid var(--line);padding:8px}
+.tbl td{border-bottom:1px solid #162038;padding:8px;vertical-align:top}
+.tbl tr[data-f]{cursor:pointer}.tbl tr[data-f]:hover td{background:rgba(45,212,191,.05)}
+.tbl tr.sep td{color:var(--mine);font:700 11.5px ui-monospace,Consolas,monospace;letter-spacing:2px;padding-top:16px}
+@media (max-width:1150px){#v-ov,#v-ft,#v-sc,#v-op{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.srcgrid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.svcboard{grid-template-columns:1fr 1fr}.fixrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Hệ thống tự động hoá báo cáo HiBingX và công cụ hỗ trợ BD</h1>
+    <div class="subtitle">Tình trạng thực tế trên máy chủ worker ngày 24/12/2026, đọc trực tiếp từ worker. Số liệu vận hành tính trong 14 ngày gần nhất.</div>
+    <div class="subtitle" id="livestamp"><span class="ldot stale"></span>Số liệu chụp lúc 24/12/2026 15:25 (đang tải bản mới nhất…)</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b data-to="11">0</b><small>tính năng đang chạy</small></div>
+    <div class="kpi"><b data-to="9">0</b><small>lịch chạy tự động</small></div>
+    <div class="kpi"><b data-to="284">0</b><small>lượt chạy / 14 ngày</small></div>
+    <div class="kpi"><b data-to="88" data-suf="%">0</b><small>chạy thành công</small></div>
+  </div>
+</header>
+<nav>
+  <button data-v="ov" class="on">① Tổng quan hệ thống</button>
+  <button data-v="hb">② HiBingX</button>
+  <button data-v="bd">③ Công cụ cho BD</button>
+  <button data-v="tool">④ Tool & AI</button>
+  <button data-v="src">⑤ Mã nguồn & lệnh chạy</button>
+  <button data-v="fix">⑥ Khi có lỗi</button>
+  <button data-v="sc">⑦ Lịch chạy</button>
+  <button data-v="op">⑧ Vận hành & đề xuất</button>
+</nav>
+<main>
+  <section class="view on" id="v-ov" style="grid-template-columns:minmax(0,1300px);justify-content:center">
+    <div class="card" style="padding:6px 0 0">
+      <svg id="map" viewBox="0 0 1400 1480"></svg>
+      <div class="caption" id="mapcap" style="position:sticky;bottom:12px">&nbsp;</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-ft">
+    <div class="card"><div class="flist" id="flist"></div></div>
+    <div class="card">
+      <div class="fhead" id="fhead"></div>
+      <div class="facts" id="facts"></div>
+      <div id="srcbox"></div>
+      <svg id="flowsvg" viewBox="0 0 1200 420"></svg>
+      <div class="caption" id="fcap">&nbsp;</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-src">
+    <div class="card pad">
+      <h3>Tính năng → repo, file chính, lệnh chạy</h3>
+      <p class="muted">Bấm vào một dòng để mở sơ đồ luồng; bấm tên repo hoặc file để mở mã nguồn trên GitHub (repo nội bộ, cần quyền AZDAG-IT).</p>
+      <table class="tbl" id="srcTable"></table>
+      <h3 style="margin-top:20px">Repo và nơi chạy</h3>
+      <table class="tbl" id="repoTable"></table>
+      <p class="muted" style="margin-top:12px">Job HiBingX đều chạy qua agm: <code>agm run &lt;job&gt; -p tham_so=giá_trị</code>. agm kiểm tra job có trong catalog <code>config/jobs.yaml</code>, xếp hàng, chạy script của platform-scraper bằng venv của repo đó, rồi kiểm tra kết quả qua gate trước khi gửi. Xem danh sách job: <code>agm --json catalog list</code>.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-fix">
+    <div class="card pad">
+      <h3>Sổ tay khi có lỗi — dùng khi người phụ trách vắng mặt</h3>
+      <div class="svcboard" id="svcBoard"><div class="svc info"><i></i><b>Trạng thái dịch vụ</b><span>chưa tải được số liệu mới nhất</span></div></div>
+      <p class="muted">Đi theo 4 bước. Phần lớn lỗi hệ thống đã tự xử lý; trang này chỉ ra khi nào cần người và làm gì.</p>
+      <div class="steps">
+        <div class="stp"><i>1</i><b>Biết có lỗi</b><span>Mọi lỗi, sự cố và thẻ duyệt đều gửi vào <b>nhóm Lark log</b> (không vào nhóm BD). 06:00 mỗi sáng có bước soát báo cáo ngày, thiếu gì cũng báo vào đó.</span></div>
+        <div class="stp"><i>2</i><b>Hỏi nhanh, không cần vào server</b><span>Nhắn trợ lý agm trên Lark bằng lời thường: “hôm nay job nào lỗi?”, “chạy lại daily ngày 23/12 team T90”, “API còn sống không?”. Trợ lý tra trạng thái, log và chạy lại giúp.</span></div>
+        <div class="stp"><i>3</i><b>Xem trên worker</b><span><code>cd /home/n8n/agentic_manager</code><br><code>.venv/bin/agm doctor</code> — agm có khoẻ không<br><code>.venv/bin/agm --json jobs list --status failed</code><br><code>.venv/bin/agm jobs log &lt;id&gt;</code> · <code>agm incident list</code></span></div>
+        <div class="stp"><i>4</i><b>Chạy lại đúng chỗ</b><span>Lỗi thu số liệu: <code>agm run &lt;job&gt; -p …</code> (lệnh từng luồng ở tab ⑤).<br>Chỉ lỗi gửi: <code>agm deliver &lt;run&gt; --mode live</code>.<br>Đọc trực tiếp hỏng: thêm đọc qua API hoặc DOM (nhắn trợ lý “chạy lại bằng API”).</span></div>
+      </div>
+      <h3 style="margin-top:20px">Mã lỗi thường gặp</h3>
+      <table class="tbl" id="errTable"></table>
+      <h3 style="margin-top:20px">Theo từng tính năng</h3>
+      <p class="muted">Bấm vào dòng để mở sơ đồ luồng đó.</p>
+      <table class="tbl" id="fixTable"></table>
+      <h3 style="margin-top:20px">Không nên làm</h3>
+      <ul>
+        <li>Không chạy hai job HiBingX song song hoặc thêm <code>--parallel</code>: chỉ một phiên đăng nhập mỗi lúc, chạy song song sẽ làm hỏng phiên.</li>
+        <li>Không tự sửa mã khi lỗi chữ ký BingX: hệ thống tự giải lại và báo vào nhóm log.</li>
+        <li>Không đóng tay sự cố đang chờ bản sửa; sự cố tự đóng khi chạy lại đạt.</li>
+        <li>VIP, hoa hồng, farming, Bonus ghi vào sheet thật: luôn cần người duyệt, chạy thử trước khi ghi với sheet mới.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="v-sc">
+    <div class="card"><svg id="sc" viewBox="0 0 1200 520"></svg></div>
+    <aside class="card pad" id="scInfo"></aside>
+  </section>
+
+  <section class="view" id="v-op">
+    <div class="card pad">
+      <h3>Kết quả chạy theo nhóm việc (14 ngày)</h3>
+      <svg id="opbars" viewBox="0 0 900 250"></svg>
+      <h3 style="margin-top:14px">Lượt chạy theo nguồn kích hoạt</h3>
+      <svg id="opsrc" viewBox="0 0 900 230"></svg>
+    </div>
+    <aside class="card pad" id="opInfo"></aside>
+  </section>
+</main>
+<footer>Nguồn: dịch vụ systemd, cron và cơ sở dữ liệu vận hành của agm trên worker; lệnh chỉ đọc, chạy lúc 24/12/2026 15:25. Thêm <code>?t=3</code> vào URL để dừng animation ở giây thứ 3.</footer>
+<div id="tip"></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const Q = new URLSearchParams(location.search);
+const FROZEN = Q.has('t') ? parseFloat(Q.get('t')) : null;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C = {in:'#60a5fa',src:'#60a5fa',mine:'#2dd4bf',ctrl:'#2dd4bf',team:'#64748b',ext:'#a78bfa',ai:'#a78bfa',out:'#f5b942',gate:'#f472b6',bad:'#f87171'};
+const clamp = p => Math.max(0, Math.min(1, p));
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeIO = p => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+const backOut = p => { const a = 1.5, b = a + 1; return 1 + b*Math.pow(p - 1, 3) + a*Math.pow(p - 1, 2); };
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, cls, extra) { const t = el('text', Object.assign({x, y, class: cls}, extra || {}), parent); t.textContent = s; return t; }
+let viewStart = performance.now(); const pageStart = performance.now();
+const clock = base => FROZEN !== null ? FROZEN : REDUCED ? 999 : (performance.now() - base) / 1000;
+function defs(svg) {
+  const d = el('defs', {}, svg);
+  const f = el('filter', {id: 'glow', x: '-30%', y: '-30%', width: '160%', height: '160%'}, d);
+  el('feGaussianBlur', {stdDeviation: '5', result: 'b'}, f);
+  const m = el('feMerge', {}, f); el('feMergeNode', {in: 'b'}, m); el('feMergeNode', {in: 'SourceGraphic'}, m);
+  for (const k in C) { const mk = el('marker', {id: svg.id + '-ar-' + k, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse'}, d); el('path', {d: 'M0,1 L9,5 L0,9 z', fill: C[k]}, mk); }
+}
+function revealNode(g, p, cx, cy) { p = clamp(p); g.style.opacity = clamp(p * 1.6); const s = .84 + .16 * backOut(p); g.setAttribute('transform', `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`); }
+function revealEdge(path, len, p, marker) { p = easeIO(clamp(p)); path.style.strokeDasharray = len + ' ' + len; path.style.strokeDashoffset = len * (1 - p); if (marker) { if (p > .97) path.setAttribute('marker-end', marker); else path.removeAttribute('marker-end'); } }
+function runItems(items, t) { for (const it of items) { const p = (t - it.start) / it.dur; if (it.kind === 'fade') it.el.style.opacity = clamp(p); else if (it.kind === 'node') revealNode(it.el, p, it.cx, it.cy); else if (it.kind === 'edge') revealEdge(it.el, it.len, p, it.marker); } }
+
+/* ===================== ① TỔNG QUAN — bản vẽ tầng ===================== */
+const MC = {trig: '#60a5fa', team: '#7c8aa5', agm: '#34d399', exec: '#f5b942', job: '#a78bfa', ai: '#fb7185', good: '#4ade80', bad: '#f87171', out: '#2dd4bf', line: '#64748b'};
+const STEPS = {
+  1: ['Kích hoạt', 'Lịch, tin nhắn Lark hoặc form tạo job từ catalog. Job lạ hoặc tham số sai bị từ chối ngay.'],
+  2: ['Chạy job', 'Hàng đợi giữ đúng một phiên HiBingX mỗi lúc; runner chạy crawler có thời hạn, không qua shell.'],
+  3: ['Kiểm tra kết quả', 'Kết quả JSON đi qua gate: không âm, không NaN, không lệch bất thường so với lần trước.'],
+  4: ['Gate đạt', 'Chỉ khi qua gate job mới được tính là xong và được phép gửi đi.'],
+  5: ['Lỗi mã → tự sửa', 'Heal không xử lý được thì AI chẩn đoán; nếu là lỗi mã, Claude Code sửa trong sandbox và chỉ land khi qua gate.'],
+  6: ['Lưu và gửi báo cáo', 'Lưu Postgres, ghi Sheet theo kỳ, gửi ảnh báo cáo EN + VI vào nhóm Performance.'],
+  7: ['Xác minh bản sửa', 'Sửa xong, đúng job lỗi được xếp chạy lại; chạy đạt thì sự cố tự đóng.'],
+  8: ['Báo lại người dùng', 'Kết quả trả vào đúng cuộc chat Lark đã yêu cầu; job xong là báo, không cần hỏi lại.']
+};
+const map = {items: [], arrows: [], minis: [], marker: 'url(#map-ar-line)'};
+let CUR = map;
+function mText(p, x, y, s, o) { const t = el('text', Object.assign({x, y, fill: '#e6ebf5', 'font-size': 13, 'text-anchor': 'middle'}, o || {}), p); t.textContent = s; return t; }
+const MONO = {'font-family': 'ui-monospace,Consolas,"Cascadia Mono",monospace', 'letter-spacing': 2.4, 'font-weight': 700, 'font-size': 12.5, 'text-anchor': 'start'};
+function mBox(p, o, order) {
+  const g = el('g', {}, p), cx = o.x + o.w/2, cy = o.y + o.h/2;
+  el('rect', {x: o.x, y: o.y, width: o.w, height: o.h, rx: 11, fill: '#0f1626', stroke: o.c, 'stroke-width': 1.7}, g);
+  if (o.head) { mText(g, o.x + 28, o.y + 29, o.head, Object.assign({}, MONO, {fill: o.c}, o.headCenter ? {'text-anchor': 'middle', x: cx} : {})); }
+  if (o.title) mText(g, cx, o.y + (o.sub ? 30 : o.h/2 + 6), o.title, {'font-size': 17, 'font-weight': 700});
+  (o.sub || []).forEach((s, i) => mText(g, cx, o.y + 54 + i*21, s, {fill: '#a9b6cc', 'font-size': 13}));
+  (o.lines || []).forEach((s, i) => mText(g, o.lineCenter ? cx : o.x + 28, o.y + 56 + i*22, s, {fill: '#e6ebf5', 'font-size': 13.5, 'text-anchor': o.lineCenter ? 'middle' : 'start'}));
+  if (o.cards) {
+    const n = o.cards.length, pad = 20, gap = 20, cw = (o.w - 2*pad - (n - 1)*gap) / n, cy0 = o.y + o.h - 78;
+    o.cards.forEach(([t, s], i) => {
+      const x = o.x + pad + i*(cw + gap);
+      el('rect', {x, y: cy0, width: cw, height: 60, rx: 8, fill: '#131c2f', stroke: '#2a3550'}, g);
+      mText(g, x + cw/2, cy0 + 25, t, {'font-size': 14.5, 'font-weight': 600});
+      mText(g, x + cw/2, cy0 + 45, s, {fill: '#a9b6cc', 'font-size': 12});
+    });
+  }
+  CUR.items.push({el: g, kind: 'node', start: .2 + order * .2, dur: .55, cx, cy});
+  return o;
+}
+function mArrow(p, d, o) {
+  const g = el('g', {}, p);
+  const path = el('path', {d, fill: 'none', stroke: MC.line, 'stroke-width': 1.7}, g);
+  const len = path.getTotalLength(), s0 = path.getPointAtLength(0);
+  const dot = el('circle', {cx: s0.x, cy: s0.y, r: 5, fill: o.c || MC.line}, g);
+  let lab;
+  if (o.label) {
+    const [lx, ly, rot, anchor] = o.at;
+    lab = mText(g, lx, ly, o.label, {fill: '#cbd5e1', 'font-size': 13.5, 'text-anchor': anchor || 'start', transform: rot ? `rotate(${rot} ${lx} ${ly})` : ''});
+  }
+  const pk = el('circle', {r: 5.5, fill: '#fff', opacity: 0, filter: 'url(#glow)'}, g);
+  const a = {g, path, len, dot, lab, pk, step: o.step, c: o.c || MC.line, start: o.start};
+  CUR.items.push({el: path, kind: 'edge', start: o.start, dur: .6, len, marker: CUR.marker});
+  CUR.items.push({el: dot, kind: 'fade', start: o.start, dur: .3});
+  if (lab) CUR.items.push({el: lab, kind: 'fade', start: o.start + .35, dur: .4});
+  CUR.arrows.push(a); return a;
+}
+const V = (x, y1, y2) => `M${x},${y1} L${x},${y2}`;
+function buildOverview() {
+  const svg = document.getElementById('map'); svg.innerHTML = ''; defs(svg); CUR = map;
+  const mk = el('marker', {id: 'map-ar-line', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse'}, svg.querySelector('defs'));
+  el('path', {d: 'M0,1 L9,5 L0,9 z', fill: '#94a3b8'}, mk);
+  const T = el('g', {}, svg);
+  mText(T, 190, 56, 'HIBINGX AUTOMATION — TOÀN BỘ LUỒNG VẬN HÀNH', {'font-size': 27, 'font-weight': 800, 'text-anchor': 'start'});
+  mText(T, 190, 84, 'Người dùng chỉ cần nhắn Lark hoặc chờ lịch — agm tự chạy, tự kiểm tra, tự sửa, tự báo lại', {'font-size': 15, fill: '#a9b6cc', 'text-anchor': 'start'});
+  mText(T, 190, 114, 'KÍCH HOẠT — MỌI KÊNH', Object.assign({}, MONO, {fill: '#7f90ad'}));
+  map.items.push({el: T, kind: 'fade', start: 0, dur: .5});
+  const B = el('g', {}, svg), L = el('g', {}, svg);
+  // tầng 1: kích hoạt
+  const row = [['Lark · chat & thẻ lệnh', 'trợ lý AI · menu /lệnh → auto', MC.trig], ['Lịch tự động', '9 lịch · agm daemon → auto', MC.trig], ['Form web', 'farming · KOL databook → auto', MC.trig]];
+  row.forEach(([t, s, c], i) => mBox(B, {x: 190 + i*360, y: 130, w: 300, h: 74, c, title: t, sub: [s]}, 0));
+  // tầng 2: agm
+  mBox(B, {x: 190, y: 262, w: 1020, h: 126, c: MC.agm, head: 'AGM — CONTROL PLANE · CLI agm --json · HTTP :8791 (LUNA)', cards: [['catalog + validate', 'chỉ job đã khai báo · không qua shell'], ['xin duyệt', 'việc có hậu quả → người bấm nút'], ['hàng đợi + khoá phiên', '1 phiên HiBingX mỗi lúc · ước lượng ETA']]}, 1);
+  // tầng 3: thực thi
+  mBox(B, {x: 190, y: 446, w: 1020, h: 160, c: MC.exec, head: 'THỰC THI — PLATFORM-SCRAPER · HIBINGX PARTNER HUB', lines: ['14 NGÀY QUA — 284 lượt chạy · 251 đạt (88%) · 34 loại job'], cards: [['đăng nhập tự động', 'captcha (JEV) · OTP email · giữ phiên'], ['đọc theo tầng', 'Direct API → API-DOM → DOM'], ['báo cáo BD', 'ngày · 2 tuần · tháng · VIP · CFD'], ['việc theo yêu cầu', 'hoa hồng · farming · KOL · FineBI']]}, 2);
+  // tầng 4: gate / heal / giám sát
+  const J = [['GATE · kiểm tra kết quả', ['không âm / NaN / ≈ · lệch so lần trước', 'chặn ghi nhầm ngày · soát lại 06:00']], ['HEAL · tự xử lý L0–L2', ['playbook theo mã lỗi', 'thử lại · đổi tầng đọc · đăng nhập lại']], ['GIÁM SÁT · định kỳ', ['giao diện 05h/17h · API 06h/18h', 'phiên đăng nhập mỗi 2 ngày']]];
+  J.forEach(([t, s], i) => mBox(B, {x: 190 + i*350, y: 668, w: 320, h: 104, c: MC.job, title: t, sub: s}, 3));
+  // tầng 5: AI
+  mBox(B, {x: 300, y: 836, w: 800, h: 108, c: MC.ai, head: 'AI — OPENROUTER · CÓ NGÂN SÁCH NGÀY', headCenter: true, lineCenter: true, lines: ['diagnose → {nguyên nhân · bằng chứng · đề xuất} — chỉ đọc log đã lọc dữ liệu nhạy cảm', 'fixer → Claude Code trong sandbox · worktree riêng · chỉ land khi qua gate']}, 4);
+  // tầng 6: kết quả
+  mBox(B, {x: 170, y: 1004, w: 470, h: 104, c: MC.good, title: 'ĐẠT → GỬI BÁO CÁO', sub: ['lưu Postgres · ghi Sheet theo kỳ', 'ảnh EN + VI → nhóm Performance']}, 5);
+  mBox(B, {x: 700, y: 1004, w: 510, h: 104, c: MC.bad, title: 'LỖI MÃ → TỰ SỬA', sub: ['ghi sự cố · báo riêng nhóm log', 'bản sửa qua gate → chạy lại để xác minh']}, 5);
+  // tầng 7: đầu ra
+  mBox(B, {x: 190, y: 1168, w: 1020, h: 112, c: MC.out, head: 'ĐẦU RA — POSTGRES · GOOGLE SHEETS · LARK · LUNA DASHBOARD', lines: ['→ báo cáo vào đúng nhóm · lỗi chỉ vào nhóm log · kết quả theo yêu cầu trả về đúng cuộc chat', '→ Luna: job · lịch · sự cố · chờ duyệt — chỉ người duyệt mới bấm, agent không tự duyệt']}, 6);
+  // dịch vụ độc lập
+  const S = el('g', {}, svg);
+  mText(S, 150, 1330, 'DỊCH VỤ ĐỘC LẬP — CHẠY 24/7', Object.assign({}, MONO, {fill: '#7f90ad'}));
+  map.items.push({el: S, kind: 'fade', start: 1.9, dur: .5});
+  const minis = [
+    ['Bot tra KOL · Telegram', 'X API v2 có trần lượt/ngày · trả lời VI / EN', ['dán link', 'tra 4 nền tảng', 'referral 6 th', 'AI nhận xét', 'trả lời']],
+    ['TikTok KOL crawler', 'tiktok-kol · chạy liên tục từ 12/12', ['từ khoá', 'lọc cứng', 'AI thị giác', '≥ 75 là lead', 'ghi Sheet']],
+    ['azdagLLM gateway', 'nội bộ · đo thử tiết kiệm ~42% chi phí model', ['app gọi', 'phân loại', 'chọn model', 'chuyển tiếp', 'học']]
+  ];
+  minis.forEach(([t, s, steps], i) => {
+    const x = 150 + i*375, y = 1346, w = 350;
+    const g = el('g', {}, svg);
+    el('rect', {x, y, width: w, height: 118, rx: 11, fill: '#0f1626', stroke: MC.out, 'stroke-width': 1.5}, g);
+    mText(g, x + w/2, y + 28, t, {'font-size': 16, 'font-weight': 700});
+    mText(g, x + w/2, y + 48, s, {fill: '#a9b6cc', 'font-size': 12});
+    const lx0 = x + 34, lx1 = x + w - 34, ly = y + 74;
+    const line = el('path', {d: `M${lx0},${ly} L${lx1},${ly}`, stroke: '#2a3a5c', 'stroke-width': 2}, g);
+    steps.forEach((st, k) => { const px = lx0 + k * (lx1 - lx0) / (steps.length - 1); el('circle', {cx: px, cy: ly, r: 4.5, fill: '#0f1626', stroke: MC.out, 'stroke-width': 1.6}, g); mText(g, px, ly + 22, st, {fill: '#cbd5e1', 'font-size': 11}); });
+    const pk = el('circle', {cx: lx0, cy: ly, r: 5, fill: MC.out, filter: 'url(#glow)', opacity: 0}, g);
+    map.items.push({el: g, kind: 'node', start: 2 + i*.15, dur: .5, cx: x + w/2, cy: y + 59});
+    map.minis.push({pk, lx0, lx1, phase: i * .33});
+  });
+  // mũi tên (vẽ dưới các hộp)
+  const t0 = 1.6;
+  [340, 700, 1060].forEach((x, i) => mArrow(L, V(x, 204, 262), {step: 1, c: MC.trig, start: t0 + i*.05, label: i === 1 ? '1 · tạo job từ catalog' : '', at: [x + 12, 238]}));
+  mArrow(L, V(625, 388, 446), {step: 2, c: MC.agm, start: t0 + .2, label: '2 · runner: xvfb · có thời hạn · không shell', at: [640, 424]});
+  mArrow(L, V(350, 606, 668), {step: 3, c: MC.exec, start: t0 + .4, label: '3 · kết quả JSON', at: [362, 643]});
+  mArrow(L, V(700, 606, 668), {c: MC.exec, start: t0 + .45, label: 'lỗi → mã lỗi chuẩn', at: [712, 643]});
+  mArrow(L, V(1050, 668, 606), {c: MC.job, start: t0 + .5, label: 'kiểm tra sức khoẻ', at: [1062, 643]});
+  mArrow(L, `M510,720 L540,720`, {c: MC.job, start: t0 + .6, label: 'không đạt', at: [525, 660, 0, 'middle']});
+  mArrow(L, V(700, 772, 836), {c: MC.job, start: t0 + .7, label: 'chưa hết → chẩn đoán', at: [712, 810]});
+  mArrow(L, V(1050, 772, 836), {c: MC.job, start: t0 + .75, label: 'sự cố mới → tự chẩn đoán', at: [1062, 810]});
+  mArrow(L, V(240, 772, 1004), {step: 4, c: MC.good, start: t0 + .8, label: '4 · gate đạt', at: [228, 892, 0, 'end']});
+  mArrow(L, V(955, 944, 1004), {step: 5, c: MC.ai, start: t0 + .9, label: '5 · lỗi mã · đủ tin cậy', at: [968, 980]});
+  mArrow(L, V(405, 1108, 1168), {step: 6, c: MC.good, start: t0 + 1, label: '6 · lưu + gửi', at: [418, 1144]});
+  mArrow(L, V(955, 1108, 1168), {c: MC.bad, start: t0 + 1, label: 'báo nhóm log', at: [968, 1144]});
+  mArrow(L, `M1210,1056 L1310,1056 L1310,325 L1210,325`, {step: 7, c: MC.bad, start: t0 + 1.1, label: '7 · sửa xong → chạy lại job lỗi · đạt thì tự đóng sự cố', at: [1330, 690, 90, 'middle']});
+  mArrow(L, `M190,1224 L90,1224 L90,167 L190,167`, {step: 8, c: MC.out, start: t0 + 1.2, label: '8 · trả kết quả vào đúng chat Lark · báo khi job xong', at: [74, 695, -90, 'middle']});
+  map.revealEnd = 3.6; map.lastStep = -1;
+  document.getElementById('mapcap').innerHTML = '<span class="muted">Đang dựng sơ đồ…</span>';
+}
+const MSTEP = 2.2;
+function renderOverview(t) {
+  map.minis.forEach(m => { if (REDUCED || t < 2.6) return; const u = ((t - 2.6) / 4 + m.phase) % 1; m.pk.setAttribute('cx', m.lx0 + u * (m.lx1 - m.lx0)); m.pk.setAttribute('opacity', Math.sin(Math.PI * u).toFixed(2)); });
+  playLayered(map, t, 'mapcap', STEPS, [1, 2, 3, 4, 5, 6, 7, 8]);
+}
+
+/* ===================== ② TÍNH NĂNG ===================== */
+const GROUPS = {rep: 'BÁO CÁO HIBINGX', ops: 'VẬN HÀNH TỰ ĐỘNG', bd: 'CÔNG CỤ CHO BD', ai: 'TOOL & HẠ TẦNG AI'};
+const TABS = {hb: {name: 'HIBINGX — BÁO CÁO & VẬN HÀNH', g: ['rep', 'ops']}, bd: {name: 'CÔNG CỤ CHO BD', g: ['bd']}, tool: {name: 'TOOL & HẠ TẦNG AI', g: ['ai']}};
+let curTab = 'hb'; const lastFlow = {};
+const ST = {run: ['ok', 'Đang chạy'], ondemand: ['ok', 'Chạy theo yêu cầu'], idle: ['off', 'Chưa chạy trên worker'], cli: ['off', 'Công cụ dòng lệnh']};
+const FL = [
+ {id:'daily',g:'rep',st:'run',title:'Báo cáo hiệu suất BD hằng ngày',
+  sum:'Mỗi sáng tự thu số liệu ngày hôm trước cho các team VN, T90, BDMT90/T161 và CFD, kiểm tra chất lượng, lưu vào Postgres và file báo cáo, rồi gửi ảnh báo cáo (EN + VI) vào nhóm Performance. Lúc 06:00 có thêm một bước soát lại toàn bộ.',
+  facts:[['Kích hoạt','Lịch 02:00 hằng ngày'],['Đầu ra','Postgres · Sheet · ảnh báo cáo Lark'],['14 ngày qua','12/16 lượt đạt · job con 100/107 đạt'],['Kiểm soát','Gate + soát lại lúc 06:00']],
+  D:{head:'BÁO CÁO NGÀY — HIỆU SUẤT BD', sub:'Mỗi sáng tự thu số liệu, tự kiểm tra, tự gửi; 06:00 soát lại trước giờ làm việc', cap:'KÍCH HOẠT',
+   L:[{row:[['Lịch 02:00 hằng ngày',['agm daemon tạo job report.daily'],'trig'],['Chạy lại theo yêu cầu',['trợ lý Lark · chọn khoảng ngày, team'],'trig']]},
+      {box:{head:'AGM — TÁCH JOB CON THEO TEAM · MỖI LÚC MỘT PHIÊN HIBINGX', c:'agm', cards:[['VN','team Việt Nam'],['T90','team T90'],['BDMT90 · T161','gộp một lượt'],['CFD','dữ liệu hợp đồng']]}},
+      {box:{head:'THU SỐ LIỆU — PLATFORM-SCRAPER', c:'exec', lines:['14 NGÀY QUA — 12/16 lượt đạt · job con 100/107 đạt'], cards:[['đăng nhập tự động','captcha · OTP email · giữ phiên'],['Direct API','đọc thẳng dữ liệu, nhanh nhất'],['dự phòng giao diện','API-DOM → DOM khi API lỗi']]}},
+      {row:[['GATE · kiểm tra chất lượng',['không âm / NaN / ≈','chặn ghi nhầm ngày'],'job'],['HEAL · tự xử lý',['thử lại · đổi tầng đọc','đăng nhập lại'],'job']]},
+      {row:[['ĐẠT → LƯU + GỬI',['Postgres · Sheet theo ngày','ảnh EN + VI → nhóm Performance'],'good'],['LỖI → BÁO NHÓM LOG',['ghi sự cố theo mã lỗi chuẩn','không gửi vào nhóm BD'],'bad']]},
+      {box:{head:'SOÁT LẠI 06:00 — REPORT.DAILY_CHECK', c:'job', lines:['thiếu team · số 0 bất thường · lệch so với hôm trước → báo nhóm log trước giờ làm việc']}}],
+   A:[[0,0,1,null,'1 · tạo job',1],[0,1,1,null,'',1],[1,null,2,null,'2 · chạy từng job con',2],[2,null,3,0,'3 · kết quả JSON',3],[2,null,3,1,'lỗi → mã lỗi',null],
+      [3,0,3,1,'không đạt',null],[3,0,4,0,'4 · đạt',4],[3,1,4,1,'chưa hết',null],[4,0,5,null,'5 · 06:00 soát lại',5]],
+   P:[[4,1,2,null,'right','6 · xử lý xong → chỉ chạy lại job con lỗi',6]],
+   S:{1:['Kích hoạt','Lịch 02:00 hoặc yêu cầu trên Lark tạo job báo cáo ngày.'],2:['Chạy job con','Mỗi team một job con; hàng đợi giữ đúng một phiên HiBingX mỗi lúc.'],3:['Kiểm tra','Kết quả đi qua gate: không âm, không NaN, không ghi nhầm ngày.'],4:['Lưu và gửi','Lưu Postgres, ghi Sheet theo ngày, gửi ảnh EN + VI vào nhóm Performance.'],5:['Soát lại 06:00','Kiểm tra lại toàn bộ báo cáo hôm qua; thiếu team hoặc số bất thường thì báo nhóm log.'],6:['Chạy lại','Lỗi được xử lý xong thì chỉ job con lỗi được chạy lại, không chạy lại cả báo cáo.']}}},
+ {id:'period',g:'rep',st:'run',title:'Báo cáo 2 tuần, tháng và quản lý tháng',
+  sum:'Báo cáo định kỳ cho quản lý: kỳ 2 tuần (ngày 1 và 15), báo cáo tháng và báo cáo quản lý tháng (ngày 1). Số liệu tháng được tính lại từ dữ liệu ngày đã lưu, kèm MoM, tỷ trọng, 14D FTT và volume người dùng mới.',
+  facts:[['Kích hoạt','07:00 ngày 1 & 15 · 08:00 / 08:15 ngày 1'],['Đầu ra','File báo cáo theo kỳ · ảnh Lark'],['14 ngày qua','2 tuần 11/11 · tháng 11/11 job con đạt'],['Gửi tới','Nhóm Performance · nhóm quản lý']],
+  D:{head:'BÁO CÁO ĐỊNH KỲ — 2 TUẦN · THÁNG · QUẢN LÝ', sub:'Số liệu tháng tính lại từ dữ liệu ngày đã lưu, gửi cho quản lý đúng lịch', cap:'KÍCH HOẠT — LỊCH AGM',
+   L:[{row:[['Báo cáo 2 tuần',['07:00 ngày 1 và 15'],'trig'],['Báo cáo tháng',['08:00 ngày 1'],'trig'],['Quản lý tháng',['08:15 ngày 1'],'trig']]},
+      {box:{head:'THU SỐ LIỆU KỲ — PLATFORM-SCRAPER', c:'exec', lines:['14 NGÀY QUA — 2 tuần 11/11 · tháng 11/11 job con đạt'], cards:[['crawl theo tuần','cho kỳ 2 tuần'],['đọc Postgres','dữ liệu ngày đã lưu'],['FineBI','14D FTT · user mới']]}},
+      {box:{head:'TÍNH CHỈ SỐ + GATE', c:'job', lines:['MoM · tỷ trọng theo team · tổng kỳ · 14D FTT · volume người dùng mới','qua gate chung của agm trước khi ghi file và gửi']}},
+      {row:[['FILE BÁO CÁO THEO KỲ',['copy template Drive','ghi Sheet theo kỳ'],'out'],['GỬI LARK',['ảnh + link báo cáo','nhóm Performance · nhóm quản lý'],'good']]}],
+   A:[[0,0,1,null,'1 · tạo job',1],[0,1,1,null,'',1],[0,2,1,null,'',1],[1,null,2,null,'2 · số liệu kỳ',2],[2,null,3,0,'3 · ghi file',3],[2,null,3,1,'4 · gửi',4]],
+   S:{1:['Kích hoạt','agm tạo job đúng lịch của từng loại báo cáo.'],2:['Thu số liệu','Crawl theo tuần, đọc lại dữ liệu ngày trong Postgres và FineBI.'],3:['Ghi file','Copy template trên Drive và ghi Sheet theo kỳ.'],4:['Gửi','Ảnh và link báo cáo vào nhóm Performance và nhóm quản lý.']}}},
+ {id:'vip',g:'rep',st:'ondemand',title:'Báo cáo VIP tháng',
+  sum:'Từ link Lark sheet VIP của từng team (T70, T90, VN), hệ thống thu dữ liệu khách VIP và hoa hồng, kiểm tra rồi ghi vào sheet. Có chống gửi trùng và cần người duyệt vì thời gian chạy dài.',
+  facts:[['Kích hoạt','Lark: gửi link sheet VIP'],['Đầu ra','Ghi sheet VIP · tin Lark'],['Thời gian','khoảng 95 phút / lượt'],['Kiểm soát','Cần duyệt · chống gửi trùng']],
+  D:{head:'BÁO CÁO VIP THÁNG', sub:'Từ link sheet VIP của từng team, thu khách VIP và hoa hồng; cần duyệt vì job chạy dài', cap:'KÍCH HOẠT',
+   L:[{row:[['Gửi link sheet VIP trên Lark',['T70 · T90 · VN'],'trig']]},
+      {box:{head:'AGM — XIN DUYỆT + HÀNG ĐỢI', c:'agm', cards:[['người duyệt','job ~95 phút, có ghi dữ liệu'],['chống gửi trùng','kỳ đã gửi thì không chạy lại'],['hàng đợi','1 phiên HiBingX mỗi lúc']]}},
+      {box:{head:'THU DỮ LIỆU VIP — PLATFORM-SCRAPER', c:'exec', cards:[['danh sách khách VIP','theo từng team'],['hoa hồng','theo từng khách']]}},
+      {box:{head:'GATE — KIỂM TRA KẾT QUẢ', c:'job', lines:['không âm / NaN · đúng kỳ · đúng team trước khi ghi']}},
+      {row:[['GHI SHEET VIP',['đúng sheet đã gửi'],'out'],['BÁO LARK',['trả về đúng nhóm yêu cầu'],'good']]}],
+   A:[[0,0,1,null,'1 · tạo job',1],[1,null,2,null,'2 · đã duyệt → chạy',2],[2,null,3,null,'3 · kết quả',3],[3,null,4,0,'4 · ghi',4],[3,null,4,1,'5 · báo',5]],
+   S:{1:['Kích hoạt','BD gửi link sheet VIP của team trên Lark.'],2:['Duyệt và chạy','Người duyệt bấm nút; hệ thống chặn nếu kỳ này đã gửi.'],3:['Kiểm tra','Kết quả qua gate trước khi ghi.'],4:['Ghi sheet','Ghi vào đúng sheet VIP đã gửi.'],5:['Báo lại','Tin Lark trả về đúng nhóm yêu cầu.']}}},
+ {id:'commission',g:'rep',st:'ondemand',title:'Hoa hồng branch, Partner export, Bonus user',
+  sum:'Nhóm việc theo yêu cầu: tính volume hoa hồng branch partner cho từng sheet BD gửi lên, xuất Partner Data/CFD theo BD, và báo cáo bonus user cuối tháng (làm sổ ngày 1).',
+  facts:[['Kích hoạt','Lark: thẻ lệnh /partner_export, link sheet'],['Đầu ra','Ghi về từng sheet · tin Lark'],['14 ngày qua','partner export 7/8 · hoa hồng 3/9 đạt'],['Ghi chú','Lỗi hoa hồng chủ yếu do dữ liệu đầu vào']],
+  D:{head:'HOA HỒNG BRANCH · PARTNER EXPORT · BONUS USER', sub:'Việc theo yêu cầu của BD; kết quả ghi về đúng sheet đã gửi', cap:'KÍCH HOẠT — LARK',
+   L:[{row:[['Hoa hồng branch',['link sheet BD · 15–30 sheet/đợt'],'trig'],['Partner export',['thẻ lệnh /partner_export'],'trig'],['Bonus user',['cuối tháng · làm sổ ngày 1'],'trig']]},
+      {box:{head:'AGM — HÀNG ĐỢI + KHOÁ PHIÊN', c:'agm', lines:['mỗi lúc một phiên HiBingX · ước lượng thời gian chạy · báo khi xong']}},
+      {box:{head:'THU DỮ LIỆU — PLATFORM-SCRAPER', c:'exec', lines:['14 NGÀY QUA — partner export 7/8 đạt · hoa hồng branch 3/9 đạt'], cards:[['chuyển góc nhìn','theo tài khoản BD'],['volume branch partner','theo kỳ yêu cầu'],['Partner Data / CFD','xuất theo từng BD']]}},
+      {box:{head:'ĐỐI CHIẾU', c:'job', lines:['BD UID phải tồn tại · đúng kỳ · không âm / NaN']}},
+      {row:[['GHI VỀ TỪNG SHEET',['kèm link · báo Lark'],'good'],['SHEET LỖI',['UID không tồn tại → báo riêng'],'bad']]}],
+   A:[[0,0,1,null,'1 · tạo job',1],[0,1,1,null,'',1],[0,2,1,null,'',1],[1,null,2,null,'2 · chạy',2],[2,null,3,null,'3 · kết quả',3],[3,null,4,0,'4 · khớp',4],[3,null,4,1,'5 · không khớp',5]],
+   S:{1:['Kích hoạt','BD gửi link sheet hoặc thẻ lệnh trên Lark.'],2:['Chạy','Hàng đợi chạy lần lượt từng sheet, mỗi lúc một phiên.'],3:['Đối chiếu','Kiểm tra BD UID và số liệu trước khi ghi.'],4:['Ghi kết quả','Ghi về đúng sheet đã gửi, kèm link trên Lark.'],5:['Báo sheet lỗi','Sheet có UID không tồn tại được báo riêng để BD sửa đầu vào.']}}},
+ {id:'farming',g:'rep',st:'ondemand',title:'Phát hiện BD farming',
+  sum:'Phát hiện dấu hiệu farming trong mạng lưới BD: soát giao dịch và trợ cấp nền tảng, tìm người dùng gián tiếp có volume cao, truy referral UID của KOL. Có bước gate chặn kết quả bất thường trước khi gửi.',
+  facts:[['Kích hoạt','Form web · trợ lý Lark'],['Đầu ra','Báo cáo farming · tin Lark'],['14 ngày qua','4 lượt (1 bị gate chặn đúng)'],['Kiểm soát','Gate chặn trước khi gửi']],
+  D:{head:'PHÁT HIỆN BD FARMING', sub:'Soát giao dịch, trợ cấp và referral để tìm dấu hiệu farming trong mạng lưới BD', cap:'KÍCH HOẠT',
+   L:[{row:[['Form farming',['khoảng thời gian · BD'],'trig'],['Trợ lý Lark',['yêu cầu bằng tin nhắn'],'trig']]},
+      {box:{head:'THU DỮ LIỆU — PLATFORM-SCRAPER', c:'exec', cards:[['soát giao dịch','lệnh giao dịch · trợ cấp nền tảng'],['user gián tiếp top','sắp theo volume'],['referral UID của KOL','truy ngược người giới thiệu']]}},
+      {box:{head:'GATE — CHẶN KẾT QUẢ BẤT THƯỜNG', c:'job', lines:['14 NGÀY QUA — 4 lượt · 1 lượt bị gate chặn đúng trước khi gửi']}},
+      {row:[['BÁO CÁO FARMING',['sheet + tin Lark'],'good'],['BỊ CHẶN',['không gửi · báo nhóm log'],'bad']]}],
+   A:[[0,0,1,null,'1 · tạo job',1],[0,1,1,null,'',1],[1,null,2,null,'2 · kết quả',2],[2,null,3,0,'3 · đạt',3],[2,null,3,1,'4 · bất thường',4]],
+   S:{1:['Kích hoạt','BD điền form hoặc nhắn trợ lý Lark.'],2:['Thu dữ liệu','Soát giao dịch, trợ cấp, user gián tiếp và referral của KOL.'],3:['Gửi báo cáo','Kết quả qua gate được ghi sheet và báo Lark.'],4:['Chặn','Số liệu bất thường không được gửi đi, chỉ báo nhóm log.']}}},
+ {id:'kol',g:'rep',st:'run',title:'Partner KOL Databook',
+  sum:'Hai kỳ mỗi tháng (ngày 1 và 16) cập nhật danh bạ KOL partner, lấy chỉ số 14D FTT từ FineBI, tổng hợp báo cáo New Partner và theo BD, gửi tin theo từng bước vào Lark.',
+  facts:[['Kích hoạt','11:00 ngày 1 & 16 · form'],['Đầu ra','Bảng databook · báo cáo New Partner / BD'],['14 ngày qua','5/7 lượt đạt'],['Gửi tới','Lark, theo từng bước 1 / 2 / 3']],
+  D:{head:'PARTNER KOL DATABOOK', sub:'Hai kỳ mỗi tháng cập nhật danh bạ KOL partner và báo cáo New Partner theo BD', cap:'KÍCH HOẠT',
+   L:[{row:[['Lịch 11:00 ngày 1 và 16',['agm daemon'],'trig'],['Form chạy tay',['khi cần cập nhật giữa kỳ'],'trig']]},
+      {box:{head:'BƯỚC 1–2 — PLATFORM-SCRAPER', c:'exec', lines:['14 NGÀY QUA — 5/7 lượt đạt'], cards:[['cập nhật databook','cào trang sub-agent'],['FineBI 14D FTT','hiện có dữ liệu T70']]}},
+      {box:{head:'BƯỚC 3 — TỔNG HỢP', c:'job', lines:['báo cáo New Partner · theo BD · đủ 4 bảng trước khi gửi']}},
+      {row:[['BẢNG DATABOOK',['Sheet theo kỳ'],'out'],['TIN LARK',['báo theo từng bước 1 / 2 / 3'],'good']]}],
+   A:[[0,0,1,null,'1 · tạo job',1],[0,1,1,null,'',1],[1,null,2,null,'2 · dữ liệu',2],[2,null,3,0,'3 · ghi bảng',3],[2,null,3,1,'4 · báo',4]],
+   S:{1:['Kích hoạt','Lịch 11:00 ngày 1 và 16, hoặc chạy tay bằng form.'],2:['Thu dữ liệu','Cập nhật databook từ trang sub-agent, lấy 14D FTT từ FineBI.'],3:['Tổng hợp','Báo cáo New Partner và theo BD, đủ 4 bảng.'],4:['Báo Lark','Tin báo theo từng bước để biết job đang ở đâu.']}}},
+ {id:'chat',g:'ops',st:'run',title:'Trợ lý vận hành trên Lark',
+  sum:'Người dùng nhắn yêu cầu tự nhiên trong Lark (ví dụ "daily range 1.11 đến 24.11 T90"). Trợ lý chọn đúng job và tham số, xin duyệt nếu cần, xếp hàng chạy, rồi tóm tắt kết quả, gửi ảnh hoặc link vào chính cuộc trò chuyện. Có thể hỏi tiến độ, đặt lịch, huỷ job.',
+  facts:[['Kích hoạt','Tin nhắn, menu lệnh, thẻ form Lark'],['Đầu ra','Trả lời trong chat · ảnh · link'],['14 ngày qua','39 job do trợ lý tạo · 6 từ thẻ Lark'],['Kiểm soát','Việc có hậu quả phải được duyệt']],
+  D:{head:'TRỢ LÝ VẬN HÀNH TRÊN LARK', sub:'Nhắn yêu cầu bằng tiếng Việt; trợ lý chọn job, xin duyệt khi cần, chạy và báo lại', cap:'KÊNH NHẬN YÊU CẦU',
+   L:[{row:[['Tin nhắn tự nhiên',['“daily 1.11 → 24.11 T90”'],'trig'],['Menu lệnh',['các /lệnh có sẵn'],'trig'],['Thẻ form',['điền tham số theo mẫu'],'trig']]},
+      {box:{head:'AI — HIỂU YÊU CẦU', c:'ai', lines:['chọn đúng job trong catalog + tham số · hỏi lại khi mơ hồ · áp dụng quy tắc đã được duyệt'], cards:[['hỏi tiến độ','job đang chạy · thời gian còn lại'],['đặt lịch','tạo / sửa lịch chạy'],['huỷ job','theo yêu cầu người dùng']]}},
+      {row:[['XIN DUYỆT',['việc có hậu quả → người bấm nút'],'job'],['CHẠY NGAY',['việc chỉ đọc · tra cứu'],'agm']]},
+      {box:{head:'AGM — HÀNG ĐỢI + CHẠY', c:'agm', lines:['14 NGÀY QUA — 39 job do trợ lý tạo · 6 job từ thẻ Lark · xong là báo, không cần hỏi lại']}},
+      {box:{head:'TRẢ KẾT QUẢ VÀO ĐÚNG CUỘC CHAT', c:'out', lines:['tóm tắt · ảnh báo cáo · link sheet']}}],
+   A:[[0,0,1,null,'1 · gửi yêu cầu',1],[0,1,1,null,'',1],[0,2,1,null,'',1],[1,null,2,0,'2 · có hậu quả',2],[1,null,2,1,'2 · chỉ đọc',2],[2,0,3,null,'3 · đã duyệt',3],[2,1,3,null,'',3],[3,null,4,null,'4 · xong',4]],
+   P:[[4,null,0,0,'left','5 · hỏi tiếp trong cùng cuộc chat',5]],
+   S:{1:['Gửi yêu cầu','Nhắn tự nhiên, dùng menu lệnh hoặc điền thẻ form.'],2:['Hiểu và phân loại','AI chọn job và tham số; việc có hậu quả phải xin duyệt, việc chỉ đọc chạy ngay.'],3:['Chạy','Job vào hàng đợi agm, có ước lượng thời gian.'],4:['Trả kết quả','Tóm tắt, ảnh hoặc link trả vào đúng cuộc chat.'],5:['Hỏi tiếp','Người dùng hỏi tiếp, chỉnh tham số hoặc đặt lịch ngay trong cuộc chat đó.']}}},
+ {id:'health',g:'ops',st:'run',title:'Giám sát sức khoẻ và tự sửa lỗi',
+  sum:'Kiểm tra định kỳ đăng nhập, giao diện và API của HiBingX. Lỗi được ghi thành sự cố, xử lý tự động theo playbook (thử lại, đổi cách đọc, đăng nhập lại). Nếu chưa hết, AI đọc log đã lọc thông tin nhạy cảm để chẩn đoán; lỗi mã thì Claude Code sửa trong sandbox có kiểm tra rồi chạy lại để xác minh.',
+  facts:[['Kích hoạt','UI 05h/17h · API 06h/18h · phiên mỗi 2 ngày'],['Đầu ra','Sự cố · báo nhóm log · bản sửa'],['14 ngày qua','65/74 lượt kiểm tra đạt'],['Sự cố','53 ghi nhận · 16 đang mở']],
+  D:{head:'GIÁM SÁT SỨC KHOẺ VÀ TỰ SỬA LỖI', sub:'Phát hiện lỗi trước người dùng; tự xử lý, tự chẩn đoán, sửa mã có kiểm soát', cap:'KÍCH HOẠT — LỊCH AGM',
+   L:[{row:[['Kiểm tra giao diện',['05:00 · 17:00'],'trig'],['Kiểm tra API',['06:00 · 18:00'],'trig'],['Phiên đăng nhập',['00:10 · mỗi 2 ngày'],'trig']]},
+      {box:{head:'KIỂM TRA — PLATFORM-SCRAPER', c:'exec', lines:['14 NGÀY QUA — 65/74 lượt kiểm tra đạt'], cards:[['đăng nhập','captcha · OTP · chữ ký'],['giao diện','các trang chính'],['API','từng luồng dữ liệu']]}},
+      {box:{head:'SỰ CỐ + HEAL L0–L2', c:'job', lines:['ghi sự cố theo mã lỗi chuẩn (cả lỗi từ các job khác) · playbook: thử lại · đổi tầng đọc · đăng nhập lại','53 sự cố ghi nhận · 35 đã xác nhận · 16 đang mở']}},
+      {box:{head:'AI CHẨN ĐOÁN — CÓ NGÂN SÁCH NGÀY', c:'ai', lines:['chỉ đọc log đã lọc dữ liệu nhạy cảm → {nguyên nhân · bằng chứng · đề xuất}']}},
+      {row:[['LỖI DỮ LIỆU / CẤU HÌNH',['báo nhóm log + đề xuất xử lý'],'bad'],['LỖI MÃ → CLAUDE CODE',['sandbox · worktree riêng','chỉ land khi qua gate'],'ai']]},
+      {box:{head:'SỰ CỐ ĐÓNG', c:'good', lines:['chạy lại đúng job lỗi · đạt thì tự đóng sự cố']}}],
+   A:[[0,0,1,null,'1 · kiểm tra',1],[0,1,1,null,'',1],[0,2,1,null,'',1],[1,null,2,null,'2 · lỗi → sự cố',2],[2,null,3,null,'3 · chưa hết',3],[3,null,4,0,'4 · dữ liệu',4],[3,null,4,1,'4 · lỗi mã',4],[4,1,5,null,'6 · đạt → đóng',6]],
+   P:[[4,1,1,null,'right','5 · bản sửa qua gate → chạy lại job lỗi',5]],
+   S:{1:['Kiểm tra định kỳ','Giao diện, API và phiên đăng nhập được kiểm tra theo lịch.'],2:['Ghi sự cố','Lỗi được ghi theo mã chuẩn; heal thử lại, đổi tầng đọc, đăng nhập lại.'],3:['AI chẩn đoán','Heal chưa xử lý được thì AI đọc log đã lọc và kết luận nguyên nhân.'],4:['Phân loại','Lỗi dữ liệu hoặc cấu hình thì báo nhóm log; lỗi mã thì chuyển Claude Code.'],5:['Sửa và xác minh','Bản sửa phải qua gate mới được land, sau đó chạy lại đúng job lỗi.'],6:['Đóng sự cố','Chạy lại đạt thì sự cố tự đóng.']}}},
+ {id:'lookup',g:'bd',st:'run',title:'Bot tra KOL trên Telegram',
+  sum:'BD dán link KOL, kênh hoặc nhóm vào bot. Bot tra X, YouTube, TikTok, Telegram; kiểm tra link giới thiệu trong 6 tháng; phân tích admin và liên kết mạng xã hội; AI nhận xét trung lập về thị trường; trả lời tiếng Việt / tiếng Anh theo mục và ghi lịch sử dùng.',
+  facts:[['Kích hoạt','Tin nhắn Telegram'],['Đầu ra','Trả lời chia mục · sheet lịch sử'],['Chi phí X','giới hạn 15 lượt/người, 60 lượt/ngày'],['Nguồn X','X API v2 chính thức (từ 22/12)']],
+  D:{head:'BOT TRA KOL TRÊN TELEGRAM', sub:'BD dán link, bot tra nhiều nền tảng và trả lời chia mục bằng tiếng Việt / tiếng Anh', cap:'KÍCH HOẠT',
+   L:[{row:[['BD dán link vào bot',['KOL · kênh · nhóm · nhiều link một tin'],'trig']]},
+      {box:{head:'TRA NỀN TẢNG', c:'exec', lines:['X: API v2 chính thức (từ 22/12) · trần 15 lượt/người, 60 lượt/ngày'], cards:[['X','hồ sơ · bài gần đây'],['YouTube','kênh · video'],['TikTok','tài khoản · video'],['Telegram','kênh · nhóm · admin']]}},
+      {row:[['REFERRAL 6 THÁNG',['kèm link bài','lỗi quét ≠ “không có”'],'job'],['LIÊN KẾT MẠNG XÃ HỘI',['admin · tài khoản liên quan'],'job']]},
+      {box:{head:'AI NHẬN XÉT', c:'ai', lines:['nhận xét trung lập về thị trường của KOL dựa trên dữ liệu đã tra']}},
+      {row:[['TRẢ LỜI VI / EN',['chia mục, ngắn gọn'],'good'],['SHEET LỊCH SỬ',['tab tổng hợp tự động'],'out']]}],
+   A:[[0,0,1,null,'1 · mỗi link = 1 lượt tra',1],[1,null,2,0,'2 · kiểm tra referral',2],[1,null,2,1,'',2],[2,0,3,null,'3 · tổng hợp',3],[2,1,3,null,'',3],[3,null,4,0,'4 · trả lời',4],[3,null,4,1,'5 · ghi lịch sử',5]],
+   S:{1:['Dán link','Mỗi link trong tin nhắn được tính là một lượt tra.'],2:['Tra và kiểm tra','Tra 4 nền tảng, soát link giới thiệu trong 6 tháng và các liên kết mạng xã hội.'],3:['AI nhận xét','Nhận xét trung lập dựa trên dữ liệu đã tra.'],4:['Trả lời','Chia mục, tiếng Việt hoặc tiếng Anh.'],5:['Ghi lịch sử','Mỗi lượt tra được ghi vào sheet, có tab tổng hợp.']}}},
+ {id:'tiktok',g:'bd',st:'run',title:'TikTok KOL lead crawler',
+  sum:'Dịch vụ chạy liên tục tìm KOL tiềm năng trên TikTok: tìm theo từ khoá, lọc cứng (trên 1.000 follower, trên 10 video, có bài trong 31 ngày), chụp màn hình cho AI thị giác chấm niche, biểu đồ nến và người thật; điểm từ 75 là lead. Tự giải captcha xoay; không giải được thì báo Lark.',
+  facts:[['Kích hoạt','Chạy liên tục (dịch vụ tiktok-kol)'],['Đầu ra','Sheet TikTok Leads · cảnh báo Lark'],['Trạng thái','Chạy ổn định từ 12/12'],['Ngưỡng','Điểm ≥ 75 / 100 là lead']],
+  D:{head:'TIKTOK KOL LEAD CRAWLER', sub:'Dịch vụ chạy liên tục từ 12/12: tìm, lọc và chấm điểm KOL tiềm năng bằng AI thị giác', cap:'ĐẦU VÀO',
+   L:[{row:[['Phiên + trình duyệt',['Chromium headless · xoay tài khoản'],'trig'],['Danh sách từ khoá',['chuẩn hoá · loại trùng'],'trig']]},
+      {box:{head:'TÌM + LỌC CỨNG', c:'exec', cards:[['tìm theo từ khoá','kết quả tài khoản'],['lọc cứng','> 1.000 follower · > 10 video'],['còn hoạt động','có bài trong 31 ngày'],['captcha xoay','tự giải · không được → báo Lark']]}},
+      {box:{head:'AI THỊ GIÁC — CHẤM 0–100', c:'ai', lines:['chụp màn hình hồ sơ → niche · có biểu đồ nến · người thật trên video']}},
+      {row:[['≥ 75 → LEAD',['lưu trước · ghi Sheet TikTok Leads'],'good'],['< 75 → LOẠI',['không ghi'],'team']]}],
+   A:[[0,0,1,null,'1 · bắt đầu phiên',1],[0,1,1,null,'',1],[1,null,2,null,'2 · qua lọc cứng',2],[2,null,3,0,'3 · đạt ngưỡng',3],[2,null,3,1,'',null]],
+   P:[[3,0,1,null,'left','4 · lặp liên tục 24/7',4]],
+   S:{1:['Bắt đầu phiên','Mở trình duyệt headless với tài khoản xoay vòng, nạp danh sách từ khoá.'],2:['Tìm và lọc','Lọc cứng theo follower, số video và bài gần đây; captcha xoay được tự giải.'],3:['AI chấm điểm','AI thị giác chấm niche, biểu đồ nến, người thật; từ 75 điểm là lead và được ghi Sheet.'],4:['Lặp lại','Dịch vụ chạy liên tục, lấy từ khoá tiếp theo.']}}},
+ {id:'recruit',g:'bd',st:'idle',title:'Crawler tuyển dụng qua Lark',
+  sum:'Nhận job từ Lark, thu lead/ứng viên trên Facebook, Instagram, Telegram và X song song, mỗi nền tảng có chuỗi nguồn dự phòng; phiên đăng nhập được mã hoá và tự làm mới; AI lọc lead; ghi workbook Lark theo template. Mã nguồn đã hoàn chỉnh, hiện chưa thấy tiến trình chạy trên worker.',
+  facts:[['Kích hoạt','Lệnh trên Lark'],['Đầu ra','Workbook Lark'],['Trạng thái','Chưa chạy trên worker'],['Ghi chú','Đã có tên miền, chưa có tiến trình']],
+  D:{head:'CRAWLER TUYỂN DỤNG QUA LARK', sub:'Mã nguồn đã hoàn chỉnh; hiện chưa có tiến trình chạy trên worker', cap:'KÍCH HOẠT',
+   L:[{row:[['Job từ Lark',['từ khoá + lệnh'],'trig']]},
+      {box:{head:'PHIÊN ĐĂNG NHẬP MÃ HOÁ', c:'agm', lines:['tự làm mới phiên Facebook / Instagram · xoay phiên Telegram']}},
+      {box:{head:'THU SONG SONG — MỖI NỀN TẢNG CÓ NGUỒN DỰ PHÒNG', c:'exec', lines:['loại trùng · giới hạn lượt · thử lại có giãn cách'], cards:[['Facebook','nhóm · bài'],['Instagram','tài khoản'],['Telegram','kênh · nhóm'],['X','tài khoản · bài']]}},
+      {box:{head:'AI LỌC LEAD', c:'ai', lines:['giữ lại lead đúng tiêu chí tuyển']}},
+      {box:{head:'WORKBOOK LARK', c:'out', lines:['ghi theo template có định dạng']}}],
+   A:[[0,0,1,null,'1 · nhận job',1],[1,null,2,null,'2 · phiên sẵn sàng',2],[2,null,3,null,'3 · dữ liệu thô',3],[3,null,4,null,'4 · ghi',4]],
+   S:{1:['Nhận job','Job tuyển dụng gửi từ Lark kèm từ khoá.'],2:['Thu dữ liệu','Thu song song 4 nền tảng bằng phiên đã mã hoá, có nguồn dự phòng.'],3:['AI lọc','Giữ lại lead đúng tiêu chí.'],4:['Ghi workbook','Ghi Lark workbook theo template.']}}},
+ {id:'kpi',g:'bd',st:'idle',title:'Kiểm tra bài KPI Telegram',
+  sum:'Mỗi 4 giờ đọc link bài KPI1–6, EV1–3 của tháng trong Lark Base; kiểm tra từng bài Telegram (giờ đăng, bật bình luận, còn tồn tại), xoay tài khoản Telegram khi lỗi; ghi 9 bảng nghiệp vụ và bảng tổng hợp tháng. Có sẵn cấu hình systemd timer; chưa thấy chạy trên worker này.',
+  facts:[['Kích hoạt','Mỗi 4 giờ (systemd timer)'],['Đầu ra','9 bảng Lark Base + tổng hợp tháng'],['Trạng thái','Chưa chạy trên worker này'],['Link ngoài Telegram','Ghi nhận, không phân tích']],
+  D:{head:'KIỂM TRA BÀI KPI TELEGRAM', sub:'Có sẵn cấu hình timer; chưa được cài trên worker này', cap:'KÍCH HOẠT',
+   L:[{row:[['Mỗi 4 giờ',['systemd timer'],'trig']]},
+      {box:{head:'ĐỌC LARK BASE', c:'exec', lines:['link bài KPI1–6, EV1–3 của tháng · bỏ link đã xử lý · tách link dán liền']}},
+      {row:[['BÀI TELEGRAM',['giờ đăng · bật bình luận · còn tồn tại','xoay tài khoản khi lỗi'],'job'],['LINK NGOÀI TELEGRAM',['TikTok · Discord · Drive','ghi Not Applicable, không phân tích'],'team']]},
+      {row:[['9 BẢNG NGHIỆP VỤ',['KPI Post 1–6 · Event Salary 1–3'],'out'],['TỔNG HỢP THÁNG',['tổng link · số bài có bình luận'],'out']]}],
+   A:[[0,0,1,null,'1 · đọc link',1],[1,null,2,0,'2 · Telegram',2],[1,null,2,1,'link ngoài',null],[2,0,3,0,'3 · ghi kết quả',3],[3,0,3,1,'4 · tổng hợp',4]],
+   S:{1:['Đọc link','Mỗi 4 giờ đọc link bài trong Lark Base, bỏ link đã xử lý.'],2:['Kiểm tra bài','Mỗi bài Telegram được kiểm tra giờ đăng, bình luận, còn tồn tại.'],3:['Ghi kết quả','Ghi vào 9 bảng nghiệp vụ.'],4:['Tổng hợp','Cập nhật bảng tổng hợp tháng.']}}},
+ {id:'llm',g:'ai',st:'run',title:'Cổng AI azdagLLM',
+  sum:'Cổng tương thích OpenAI API cho ứng dụng nội bộ. Mỗi yêu cầu được phân loại (loại việc, ngôn ngữ, mức khó), chọn model rẻ nhất đủ năng lực trong 3 tầng low / mid / strong, chuyển tiếp và trả nguyên câu trả lời. Đo thử trên 202 câu hỏi: khoảng 85% chỉ cần tầng low, ước tính giảm khoảng 42% chi phí model so với cách chọn cũ.',
+  facts:[['Kích hoạt','Ứng dụng gọi /v1/chat, /v1/responses'],['Đầu ra','Câu trả lời nguyên bản (JSON / stream)'],['Trạng thái','Chạy nội bộ trên worker, chưa mở ra ngoài'],['Đo thử','~42% tiết kiệm chi phí model']],
+  D:{head:'CỔNG AI AZDAGLLM', sub:'Một endpoint chuẩn OpenAI; mỗi yêu cầu đi tới model rẻ nhất đủ năng lực', cap:'ỨNG DỤNG GỌI',
+   L:[{row:[['/v1/chat · /v1/responses',['được định tuyến'],'trig'],['/v1/embeddings',['chuyển tiếp thẳng'],'trig']]},
+      {box:{head:'HIỂU YÊU CẦU', c:'ai', lines:['phân loại loại việc · ngôn ngữ · mức khó']}},
+      {box:{head:'QUY TẮC + XẾP HẠNG MODEL', c:'job', lines:['việc bắt buộc tầng strong hoặc có model chỉ định → giữ nguyên','còn lại: rẻ, nhanh, trong 10% của model tốt nhất · đo thử 202 câu: ~85% chỉ cần LOW']}},
+      {row:[['LOW',['~85% yêu cầu'],'good'],['MID',['việc mức vừa'],'exec'],['STRONG',['việc khó · bắt buộc'],'ai']]},
+      {box:{head:'CHUYỂN TIẾP + TRẢ NGUYÊN CÂU TRẢ LỜI', c:'out', lines:['lỗi trước token đầu → model kế tiếp · JSON / stream không viết lại · ước tính giảm ~42% chi phí']}}],
+   A:[[0,0,1,null,'1 · yêu cầu',1],[1,null,2,null,'2 · nhãn',2],[2,null,3,0,'3 · chọn tầng',3],[2,null,3,1,'',3],[2,null,3,2,'',3],[3,0,4,null,'4 · gọi model',4],[3,1,4,null,'',4],[3,2,4,null,'',4]],
+   P:[[0,1,4,null,'right','embeddings · chuyển tiếp thẳng',null],[4,null,2,null,'left','5 · học từ kết quả và đánh giá người dùng',5]],
+   S:{1:['Nhận yêu cầu','Ứng dụng gọi endpoint chuẩn OpenAI, không cần đổi code.'],2:['Phân loại','Xác định loại việc, ngôn ngữ và mức khó.'],3:['Chọn tầng','Áp quy tắc bắt buộc trước, sau đó chọn model rẻ nhất đủ năng lực.'],4:['Chuyển tiếp','Gọi một model; lỗi trước token đầu thì chuyển model kế tiếp.'],5:['Học','Kết quả và đánh giá 👍 / 👎 cập nhật bảng năng lực cho lần sau.']}}},
+ {id:'vt',g:'ai',st:'cli',title:'vtranscript · chép lời video',
+  sum:'Công cụ dòng lệnh chép lời video và chuẩn hoá kỹ (chính tả, tên riêng, thuật ngữ, từ tiếng Anh bị phiên âm) theo thể loại, có sổ tay tự học; xuất báo cáo chỗ cần kiểm lại, bản tóm tắt kèm ảnh slide và video có phụ đề.',
+  facts:[['Kích hoạt','Chạy lệnh khi cần'],['Đầu ra','Transcript · tóm tắt · video phụ đề'],['Chi phí ASR','khoảng 0,22 USD / giờ audio'],['Tích hợp','Gọi được từ pipeline khác']],
+  D:{head:'VTRANSCRIPT — CHÉP LỜI VIDEO', sub:'Công cụ dòng lệnh: chép lời, chuẩn hoá kỹ theo thể loại, xuất nhiều định dạng', cap:'ĐẦU VÀO',
+   L:[{row:[['Video',['họp · bài giảng · demo'],'trig']]},
+      {box:{head:'NHẬN DẠNG GIỌNG NÓI', c:'ai', lines:['ElevenLabs Scribe (~0,22 USD / giờ audio) hoặc chạy cục bộ']}},
+      {box:{head:'CHUẨN HOÁ THEO THỂ LOẠI', c:'job', lines:['chính tả · tên riêng · thuật ngữ · từ tiếng Anh bị phiên âm'], cards:[['từ điển tên riêng','theo từng dự án'],['sổ tay tự học','sửa lần trước, áp lần sau']]}},
+      {row:[['BÁO CÁO CHUẨN HOÁ',['chỗ cần kiểm lại'],'out'],['TÓM TẮT',['ý chính · mốc giờ · ảnh slide'],'out'],['VIDEO PHỤ ĐỀ',['in từ bản chuẩn hoá'],'out']]}],
+   A:[[0,0,1,null,'1 · audio',1],[1,null,2,null,'2 · bản thô',2],[2,null,3,0,'3 · xuất',3],[2,null,3,1,'',3],[2,null,3,2,'',3]],
+   S:{1:['Nhận dạng','Tách audio và chép lời bằng ElevenLabs Scribe hoặc model cục bộ.'],2:['Chuẩn hoá','Sửa chính tả, tên riêng, thuật ngữ theo thể loại và sổ tay tự học.'],3:['Xuất','Báo cáo chỗ cần kiểm lại, bản tóm tắt và video có phụ đề.']}}}
+];
+const fl = {items: [], arrows: [], marker: 'url(#flowsvg-ar-line)'};
+function openFlow(id) { const f = FL.find(x => x.id === id); const tk = Object.keys(TABS).find(k => TABS[k].g.includes(f.g)); lastFlow[tk] = id; switchView(tk); }
+function buildFlowList() {
+  const box = document.getElementById('flist'); box.innerHTML = '';
+  for (const g of TABS[curTab].g) {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = GROUPS[g]; box.appendChild(h);
+    FL.filter(f => f.g === g).forEach(f => {
+      const b = document.createElement('button'); b.dataset.f = f.id;
+      const col = f.st === 'idle' || f.st === 'cli' ? '#94a3b8' : '#2dd4bf';
+      b.innerHTML = `<span class="dot" style="background:${col}"></span>${f.title}<small>${ST[f.st][1]}</small>`;
+      b.onclick = () => selectFlow(f.id); box.appendChild(b);
+    });
+  }
+}
+function selectFlow(id) {
+  const f = FL.find(x => x.id === id) || FL[0]; fl.cur = f.id;
+  document.querySelectorAll('#flist button').forEach(b => b.classList.toggle('on', b.dataset.f === f.id));
+  document.getElementById('fhead').innerHTML = `<div style="margin-bottom:6px"><span class="tag">${GROUPS[f.g]}</span><span class="tag ${ST[f.st][0]}">${ST[f.st][1]}</span></div><p>${f.sum}</p>`;
+  document.getElementById('facts').innerHTML = f.facts.map(([k, v]) => `<div class="fact"><small>${k}</small><span>${v}</span></div>`).join('');
+  document.getElementById('srcbox').innerHTML = srcHTML(f.id);
+  for (const k in TABS) if (TABS[k].g.includes(f.g)) lastFlow[k] = f.id;
+  buildLayered(f.D); viewStart = performance.now();
+}
+/* bộ vẽ tầng dùng chung: tầng = hàng hộp (row) hoặc khung lớn (box) */
+function buildLayered(D) {
+  const svg = document.getElementById('flowsvg'); svg.innerHTML = ''; defs(svg);
+  const mk = el('marker', {id: 'flowsvg-ar-line', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse'}, svg.querySelector('defs'));
+  el('path', {d: 'M0,1 L9,5 L0,9 z', fill: '#94a3b8'}, mk);
+  CUR = fl; fl.items = []; fl.arrows = []; fl.D = D;
+  const T = el('g', {}, svg);
+  mText(T, 190, 56, D.head, {'font-size': 25, 'font-weight': 800, 'text-anchor': 'start'});
+  mText(T, 190, 84, D.sub, {'font-size': 15, fill: '#a9b6cc', 'text-anchor': 'start'});
+  if (D.cap) mText(T, 190, 114, D.cap, Object.assign({}, MONO, {fill: '#7f90ad'}));
+  fl.items.push({el: T, kind: 'fade', start: 0, dur: .5});
+  const B = el('g', {}, svg), Lg = el('g', {}, svg), lays = [];
+  let y = 130;
+  D.L.forEach((ly, li) => {
+    if (ly.row) {
+      const n = ly.row.length, gap = ly.gap || (n === 2 ? 100 : 30), bw = Math.min(420, (1020 - (n - 1) * gap) / n), x0 = 700 - (n * bw + (n - 1) * gap) / 2;
+      const ns = Math.max(...ly.row.map(r => (r[1] || []).length)), h = ns >= 2 ? 96 : ns === 1 ? 74 : 56;
+      const boxes = ly.row.map(([t, s, c], i) => mBox(B, {x: x0 + i * (bw + gap), y, w: bw, h, c: MC[c], title: t, sub: s && s.length ? s : null}, li));
+      lays.push({y, h, boxes});
+      y += h + 66;
+    } else {
+      const b = ly.box, w = b.w || 1020, nl = (b.lines || []).length, h = 44 + nl * 22 + (b.cards ? 82 : 0) + (nl || b.cards ? 14 : 0);
+      const o = mBox(B, Object.assign({}, b, {x: 700 - w / 2, y, w, h, c: MC[b.c]}), li);
+      lays.push({y, h, boxes: [o], box: o});
+      y += h + 66;
+    }
+  });
+  const H = y - 66 + 40; svg.setAttribute('viewBox', `60 0 1280 ${H}`);
+  const cx = b => b.x + b.w / 2, cy = b => b.y + b.h / 2, pick = (ly, i) => i == null ? ly.box || null : ly.boxes[i];
+  const t0 = .4 + D.L.length * .2;
+  (D.A || []).forEach(([fa, fi, ta, ti, label, step, opt], k) => {
+    opt = opt || {};
+    const A = lays[fa], Bl = lays[ta], sb = pick(A, fi), tb = pick(Bl, ti), c = sb.c, start = t0 + k * .08;
+    if (fa === ta) { // ngang trong cùng hàng
+      const x1 = sb.x + sb.w, x2 = tb.x, yy = cy(sb);
+      mArrow(Lg, `M${x1},${yy} L${x2},${yy}`, {step, c, start, label, at: [(x1 + x2) / 2, yy - 12, 0, 'middle']});
+      return;
+    }
+    let x1 = fi == null ? (ti == null ? 700 : cx(tb)) : cx(sb), x2 = ti == null ? x1 : cx(tb);
+    if (fi == null && ti == null && opt.x) x1 = x2 = opt.x;
+    const y1 = A.y + A.h, y2 = Bl.y;
+    if (x1 === x2) mArrow(Lg, V(x1, y1, y2), {step, c, start, label, at: opt.at || [x1 + 12, (y1 + y2) / 2 + 5]});
+    else { const ym = y1 + 33; mArrow(Lg, `M${x1},${y1} L${x1},${ym} L${x2},${ym} L${x2},${y2}`, {step, c, start, label, at: opt.at || [x2 + 12, y2 - 10]}); }
+  });
+  (D.P || []).forEach(([fa, fi, ta, ti, side, label, step], k) => {
+    const sb = pick(lays[fa], fi), tb = pick(lays[ta], ti), r = side === 'right', X = r ? 1310 : 90;
+    const sx = r ? sb.x + sb.w : sb.x, sy = cy(sb), tx = r ? tb.x + tb.w : tb.x, ty = cy(tb), mid = (sy + ty) / 2;
+    mArrow(Lg, `M${sx},${sy} L${X},${sy} L${X},${ty} L${tx},${ty}`, {step, c: sb.c, start: t0 + .5 + k * .1, label, at: r ? [X + 20, mid, 90, 'middle'] : [X - 16, mid, -90, 'middle']});
+  });
+  fl.steps = Object.keys(D.S || {}).map(Number).sort((a, b) => a - b);
+  fl.revealEnd = t0 + .5 + (D.P || []).length * .1 + .9; fl.lastStep = -1;
+  document.getElementById('fcap').innerHTML = '<span class="muted">Đang dựng sơ đồ…</span>';
+}
+function playLayered(S, t, capId, STP, ks) {
+  runItems(S.items, t);
+  if (REDUCED) { document.getElementById(capId).innerHTML = '<span class="muted">Sơ đồ đầy đủ (đang tắt chuyển động).</span>'; return; }
+  if (t < S.revealEnd) return;
+  const st = t - S.revealEnd, k = ks[Math.floor(st / MSTEP) % ks.length], u = (st % MSTEP) / MSTEP;
+  for (const a of S.arrows) {
+    const on = a.step === k;
+    a.path.setAttribute('stroke', on ? a.c : MC.line); a.path.setAttribute('stroke-width', on ? 2.6 : 1.7);
+    a.path.style.filter = on ? 'url(#glow)' : '';
+    if (a.lab) { a.lab.setAttribute('fill', on ? '#ffffff' : '#cbd5e1'); a.lab.setAttribute('font-weight', on ? 700 : 400); }
+    const q = on ? easeIO(clamp(u / .75)) : ((t - S.revealEnd) / 3 + a.len / 400) % 1;
+    const pt = a.path.getPointAtLength(q * a.len);
+    a.pk.setAttribute('cx', pt.x); a.pk.setAttribute('cy', pt.y);
+    a.pk.setAttribute('r', on ? 6 : 3); a.pk.setAttribute('fill', on ? '#ffffff' : a.c);
+    a.pk.setAttribute('opacity', on ? (u < .8 ? 1 : clamp(1 - (u - .8) / .2)) : (.55 * Math.sin(Math.PI * q)).toFixed(2));
+  }
+  if (k !== S.lastStep) { S.lastStep = k; document.getElementById(capId).innerHTML = `<b>Bước ${k} · ${STP[k][0]}</b> &nbsp;<span class="muted">${STP[k][1]}</span>`; }
+}
+function renderFlow(t) { playLayered(fl, t, 'fcap', fl.D.S, fl.steps); }
+
+
+/* ===================== ③ LỊCH CHẠY ===================== */
+const SCH = [
+ {lane: 0, h: 2, t: 'Báo cáo hằng ngày', d: 'Thu số liệu VN, T90, BDMT90/T161, CFD; gửi báo cáo Performance', f: 'daily'},
+ {lane: 0, h: 5, t: 'Kiểm tra giao diện', d: 'Đăng nhập, captcha, các trang chính', f: 'health'},
+ {lane: 0, h: 6, t: 'Soát báo cáo + kiểm tra API', d: 'Soát báo cáo hôm qua; kiểm tra API từng luồng', f: 'health'},
+ {lane: 0, h: 17, t: 'Kiểm tra giao diện', d: 'Lượt chiều', f: 'health'},
+ {lane: 0, h: 18, t: 'Kiểm tra API', d: 'Lượt chiều', f: 'health'},
+ {lane: 1, h: 0 + 10/60, t: 'Kiểm tra phiên đăng nhập', d: 'Mỗi 2 ngày, giữ phiên HiBingX luôn sẵn sàng', f: 'health'},
+ {lane: 2, h: 7, t: 'Báo cáo 2 tuần', d: 'Ngày 1 và 15', f: 'period', pos: 'u', an: 'end'},
+ {lane: 2, h: 8, t: 'Báo cáo tháng', d: 'Ngày 1', f: 'period', pos: 'd', an: 'middle'},
+ {lane: 2, h: 8.25, t: 'Báo cáo quản lý tháng', d: 'Ngày 1, 08:15', f: 'period', pos: 'u', an: 'start'},
+ {lane: 2, h: 11, t: 'Partner KOL Databook', d: 'Ngày 1 và 16', f: 'kol', pos: 'd', an: 'middle'}
+];
+const LANES = ['Hằng ngày', 'Mỗi 2 ngày', 'Theo ngày trong tháng', 'Chạy liên tục 24/7'];
+const ALWAYS = ['TikTok KOL crawler', 'Bot tra KOL Telegram', 'Trợ lý Lark (agm)', 'Cổng azdagLLM'];
+const sc = {items: [], marks: []};
+const fmtH = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+function buildSchedule() {
+  const svg = document.getElementById('sc'); svg.innerHTML = ''; defs(svg);
+  const x0 = 200, x1 = 1170, top = 54, lh = 104, X = h => x0 + h / 24 * (x1 - x0);
+  sc.X = X; sc.top = top; sc.bot = top + LANES.length * lh;
+  for (let h = 0; h <= 24; h += 3) { el('line', {x1: X(h), x2: X(h), y1: top - 8, y2: sc.bot, stroke: h % 6 ? '#172238' : '#24345a'}, svg); txt(svg, X(h), top - 16, fmtH(h % 24 === 0 && h ? 24 : h).replace('24:00', '24:00'), 'ns', {'text-anchor': 'middle'}); }
+  LANES.forEach((l, i) => {
+    const y = top + i * lh;
+    el('rect', {x: 16, y: y + 6, width: x1 - 2, height: lh - 12, rx: 12, fill: i % 2 ? 'rgba(255,255,255,.015)' : 'rgba(255,255,255,.03)'}, svg);
+    txt(svg, 32, y + lh/2 + 4, l, 'nt', {'font-size': 13});
+  });
+  SCH.forEach((s, i) => {
+    const y = top + s.lane * lh + lh/2, x = X(s.h), g = el('g', {style: 'cursor:pointer'}, svg), inner = el('g', {}, g);
+    const col = s.f === 'health' ? C.gate : s.f === 'kol' ? C.ai : C.mine;
+    el('circle', {cx: x, cy: y, r: 7, fill: col, stroke: '#0a0f1c', 'stroke-width': 2}, inner);
+    const up = s.pos ? s.pos === 'u' : i % 2 === 0, ly = up ? y - 16 : y + 26, an = s.an || 'middle', lx = an === 'end' ? x + 4 : an === 'start' ? x - 4 : x;
+    txt(inner, lx, ly, s.t, 'ns', {'text-anchor': an, fill: '#dfe6f2', 'font-size': 11.5});
+    txt(inner, lx, ly + (up ? -14 : 14), fmtH(s.h), 'ns', {'text-anchor': an, 'font-size': 10.5});
+    sc.items.push({el: inner, kind: 'node', start: .3 + i * .16, dur: .5, cx: x, cy: y});
+    sc.marks.push({s, x, inner});
+    g.addEventListener('mouseenter', () => scInfo(s)); g.addEventListener('click', () => openFlow(s.f));
+  });
+  const y3 = top + 3 * lh;
+  ALWAYS.forEach((a, i) => {
+    const bx = x0 + i * ((x1 - x0) / ALWAYS.length) + 6, bw = (x1 - x0) / ALWAYS.length - 12;
+    const g = el('g', {}, svg);
+    el('rect', {x: bx, y: y3 + 30, width: bw, height: 44, rx: 10, fill: 'rgba(45,212,191,.08)', stroke: '#2dd4bf', 'stroke-opacity': .5}, g);
+    el('circle', {cx: bx + 16, cy: y3 + 52, r: 4.5, fill: '#2dd4bf', class: 'pulse'}, g);
+    txt(g, bx + 28, y3 + 56, a, 'ns', {fill: '#dfe6f2', 'font-size': 11.8});
+    sc.items.push({el: g, kind: 'fade', start: 2.2 + i * .12, dur: .4});
+  });
+  sc.sweep = el('line', {y1: top - 6, y2: sc.bot, stroke: '#2dd4bf', 'stroke-width': 1.6, filter: 'url(#glow)', opacity: 0}, svg);
+  sc.lab = txt(svg, 0, sc.bot + 18, '', 'ns', {'text-anchor': 'middle', fill: '#5eead4'});
+  svg.setAttribute('viewBox', `0 0 1200 ${sc.bot + 30}`);
+  scInfo(null);
+}
+function scInfo(s) {
+  const box = document.getElementById('scInfo');
+  if (!s) {
+    box.innerHTML = `<h3>Lịch chạy tự động</h3>
+      <p>Toàn bộ <b>9 lịch</b> do agm quản lý theo giờ Việt Nam.</p>
+      <ul>
+        <li>Báo cáo ngày chạy lúc <b>02:00</b>, soát lại lúc <b>06:00</b> trước giờ làm việc.</li>
+        <li>Kiểm tra sức khoẻ 4 lần mỗi ngày: giao diện lúc 05:00 và 17:00, API lúc 06:00 và 18:00.</li>
+        <li>Báo cáo định kỳ vào ngày 1, 15 và 16 hằng tháng.</li>
+        <li>4 dịch vụ chạy thường trực 24/7.</li>
+      </ul>
+      <p class="muted">Vạch sáng chạy qua 24 giờ trong ngày. Rê chuột vào từng mốc để xem chi tiết, bấm để mở luồng.</p>`;
+    return;
+  }
+  box.innerHTML = `<span class="tag">${LANES[s.lane]}</span><h3 style="margin-top:8px">${fmtH(s.h)} · ${s.t}</h3><p>${s.d}</p><button class="btn" onclick="openFlow('${s.f}')">Mở luồng →</button>`;
+}
+function renderSchedule(t) {
+  runItems(sc.items, t);
+  if (REDUCED || t < 2.6) { sc.sweep.setAttribute('opacity', 0); sc.lab.textContent = ''; return; }
+  const h = ((t - 2.6) / 14 * 24) % 24, x = sc.X(h);
+  sc.sweep.setAttribute('x1', x); sc.sweep.setAttribute('x2', x); sc.sweep.setAttribute('opacity', .85);
+  sc.lab.setAttribute('x', x); sc.lab.textContent = fmtH(h);
+  sc.marks.forEach(m => { const near = Math.abs(m.s.h - h) < .35; m.inner.style.filter = near ? 'url(#glow)' : ''; });
+  document.querySelectorAll('#sc .pulse').forEach((c, i) => c.setAttribute('opacity', .45 + .55 * Math.abs(Math.sin(t * 2 + i))));
+}
+
+/* ===================== ④ VẬN HÀNH ===================== */
+const GRP = [['Báo cáo', 167, 11, 0], ['Giám sát sức khoẻ', 65, 9, 0], ['Việc theo yêu cầu', 19, 12, 1]];
+const SRC = [['Luồng con của báo cáo', 126], ['Lịch tự động', 89], ['Trợ lý AI trên Lark', 39], ['Chạy tay (dòng lệnh)', 22], ['Thẻ lệnh Lark', 6], ['Tự xử lý lỗi', 2]];
+const op = {bars: [], src: []};
+function buildOps() {
+  const s1 = document.getElementById('opbars'); s1.innerHTML = '';
+  const maxV = 200, x0 = 180, x1 = 800, X = v => x0 + v / maxV * (x1 - x0);
+  GRP.forEach(([n, ok, bad, gb], i) => {
+    const y = 20 + i * 70;
+    txt(s1, 0, y + 22, n, 'nt', {'font-size': 13});
+    txt(s1, 0, y + 40, `${ok + bad + gb} lượt · ${Math.round(ok / (ok + bad + gb) * 100)}% đạt`, 'ns');
+    const r1 = el('rect', {x: x0, y: y + 6, height: 34, rx: 6, fill: '#2dd4bf', 'fill-opacity': .85, width: 0}, s1);
+    const r2 = el('rect', {y: y + 6, height: 34, rx: 6, fill: '#f87171', 'fill-opacity': .85, width: 0}, s1);
+    const lab = txt(s1, 0, y + 28, '', 'nt', {'font-size': 12.5});
+    op.bars.push({ok, bad: bad + gb, r1, r2, lab, X, x0});
+  });
+  txt(s1, x0, 236, '■ đạt', 'ns', {fill: '#2dd4bf'}); txt(s1, x0 + 60, 236, '■ lỗi / bị chặn', 'ns', {fill: '#f87171'});
+  const s2 = document.getElementById('opsrc'); s2.innerHTML = '';
+  SRC.forEach(([n, v], i) => {
+    const y = 8 + i * 36;
+    txt(s2, 0, y + 19, n, 'ns', {'font-size': 12.5, fill: '#dfe6f2'});
+    const r = el('rect', {x: 200, y, height: 24, rx: 5, fill: i === 2 || i === 4 ? '#a78bfa' : '#60a5fa', 'fill-opacity': .8, width: 0}, s2);
+    const lab = txt(s2, 0, y + 17, '', 'nt', {'font-size': 12});
+    op.src.push({v, r, lab, w: v / 130 * 620});
+  });
+  document.getElementById('opInfo').innerHTML = `<h3>Ghi nhận và đề xuất</h3>
+    <div class="find ok"><b>Lịch đã chuyển hết sang agm</b>9 lịch đang chạy ổn định. Báo cáo đạt 94% trong 14 ngày; mọi lỗi được báo riêng vào nhóm log, không lẫn vào nhóm BD.</div>
+    <div class="find warn"><b>Hoa hồng branch: 6/9 lượt lỗi</b>Theo chẩn đoán tự động, nguyên nhân chủ yếu là dữ liệu đầu vào (BD UID không tồn tại trong sheet). Đề xuất: kiểm tra sheet trước khi chạy và bỏ qua dòng lỗi thay vì dừng cả đợt.</div>
+    <div class="find warn"><b>16 sự cố đang mở</b>53 sự cố được ghi trong hệ thống (35 đã xác nhận, 2 đã giải quyết). Cần rà soát và đóng những sự cố đã hết.</div>
+    <div class="find info"><b>Công cụ chưa chạy trên worker</b>Crawler tuyển dụng (đã có tên miền, chưa có tiến trình) và kiểm tra bài KPI Telegram (có cấu hình timer, chưa cài). Cần xác nhận nhu cầu trước khi triển khai.</div>
+    <div class="find info"><b>azdagLLM chưa mở ra ngoài</b>Đang chạy nội bộ, mới có 8 yêu cầu thử. Bước tiếp theo: cấu hình reverse proxy và đưa ứng dụng đầu tiên vào dùng.</div>
+    <p class="muted" style="margin-top:8px">Chi phí AI của agm trong 14 ngày: <b>13,04 USD</b> cho 831 lượt gọi model.</p>`;
+}
+function renderOps(t) {
+  op.bars.forEach((b, i) => {
+    const q = easeOut(clamp((t - .3 - i * .2) / 1.1)), wok = (b.X(b.ok) - b.x0) * q, wbad = (b.X(b.bad) - b.x0) * q;
+    b.r1.setAttribute('width', wok); b.r2.setAttribute('x', b.x0 + wok + 3); b.r2.setAttribute('width', wbad);
+    b.lab.setAttribute('x', b.x0 + wok + wbad + 12); b.lab.textContent = `${Math.round(b.ok * q)} / ${Math.round(b.bad * q)}`;
+  });
+  op.src.forEach((s, i) => {
+    const q = easeOut(clamp((t - 1 - i * .12) / 1)); s.r.setAttribute('width', s.w * q);
+    s.lab.setAttribute('x', 200 + s.w * q + 10); s.lab.textContent = Math.round(s.v * q);
+  });
+}
+
+/* ===================== MÃ NGUỒN & LỆNH CHẠY ===================== */
+const GH = 'https://github.com/AZDAG-IT/';
+const AGM_DIR = '/home/n8n/agentic_manager', PROD_DIR = '/home/dambui/platform-scraper';
+/* f: [repo, đường dẫn trong repo, vai trò] · cmd: [mô tả, lệnh] */
+const SRCINFO = {
+ daily:{where:`Worker nội bộ · điều phối: ${AGM_DIR} · crawler: ${PROD_DIR}`,
+  how:'agm daemon tự tạo job report.daily lúc 02:00. Pipeline chạy lần lượt các job con (VN, T90, BDMT90/T161, CFD); mỗi job con gọi script crawler của platform-scraper bằng venv của repo đó, có màn hình ảo (xvfb). 06:00 job report.daily_check soát lại.',
+  f:[['agent-hibingx','config/flows/report.yaml','pipeline báo cáo'],['agent-hibingx','src/agm/flows/daily_check.py','soát lại 06:00'],['platform-scraper','hibingx_main.py','crawler daily / weekly / VIP'],['platform-scraper','hibingx_cfd_report_main.py','crawler CFD']],
+  cmd:[['Chạy cả luồng','agm run report.daily -p date=2026-12-23'],['Job con theo team','python hibingx_main.py --type 1 --date 2026-12-23 --team vn'],['Job con CFD','python hibingx_cfd_report_main.py --date 2026-12-23 --team t90'],['Soát lại','agm run report.daily_check']]},
+ period:{where:`Worker nội bộ · điều phối: ${AGM_DIR} · crawler: ${PROD_DIR}`,
+  how:'agm tạo job report.weekly (07:00 ngày 1 và 15), report.monthly (08:00 ngày 1) và report.manager_monthly (08:15 ngày 1). Pipeline tự tính kỳ theo ngày chạy rồi gọi crawler cho từng team.',
+  f:[['agent-hibingx','config/flows/report.yaml','lịch + pipeline kỳ'],['agent-hibingx','src/agm/flows/monthly.py','tổng hợp tháng'],['platform-scraper','hibingx_main.py','--type 2 tuần · --type 4 quản lý'],['platform-scraper','hibingx_get_bd_data.py','đọc dữ liệu đã lưu']],
+  cmd:[['Kỳ 2 tuần','agm run report.weekly'],['Crawler tuần','python hibingx_main.py --type 2 --team vn --start 2026-12-01 --end 2026-12-14'],['Tháng','agm run report.monthly'],['Quản lý tháng','python hibingx_main.py --type 4 --bd-uid <uid> --month 2026-11']]},
+ vip:{where:`Worker nội bộ · điều phối: ${AGM_DIR} · crawler: ${PROD_DIR}`,
+  how:'Người dùng gửi link sheet VIP trên Lark. Trợ lý agm nhận ra job hibingx.vip_report, xin duyệt vì chạy khoảng 95 phút, rồi chạy crawler VIP và ghi lại sheet.',
+  f:[['agent-hibingx','config/flows/vip.yaml','pipeline VIP'],['platform-scraper','hibingx_main.py','--type 3 (VIP)']],
+  cmd:[['Qua agm','agm run hibingx.vip_report -p lark_sheet=<link sheet>'],['Crawler trực tiếp','python hibingx_main.py --type 3 --lark-sheet <token> --master-team t70']]},
+ commission:{where:`Worker nội bộ · crawler: ${PROD_DIR} · Partner export: nhánh riêng /home/n8n/.agm/worktrees/partner-export (chưa gộp vào main)`,
+  how:'Chạy theo yêu cầu trên Lark (tin nhắn hoặc thẻ form /partner_export). Hoa hồng và Bonus cần người duyệt trước khi ghi thật; chỉ một phiên HiBingX chạy mỗi lúc.',
+  f:[['platform-scraper','hibingx_branch_commission_main.py','hoa hồng branch'],['platform-scraper','hibingx_bonus_user_main.py','bonus user'],['platform-scraper','finebi_bingx_run_main.py','FineBI 14D FTT'],['agent-hibingx','config/pipelines/hibingx.partner_export.yaml','thẻ form Partner export']],
+  cmd:[['Hoa hồng','python hibingx_branch_commission_main.py --spreadsheets <token,...> --month 2026-11'],['Bonus user','python hibingx_bonus_user_main.py --spreadsheet-id <id> --sheet-name "Trang tính1" --month 2026-11'],['Partner export','python hibingx_partner_export_main.py --kind partner --teams T70,T90VN --by day --referral direct'],['Trên Lark','/partner_export (mở thẻ form)']]},
+ farming:{where:`Worker nội bộ · điều phối: ${AGM_DIR} · crawler: ${PROD_DIR}`,
+  how:'Gửi form farming (loại + link Lark sheet). Pipeline hibingx.farming_form kiểm tra đầu vào, tách sheet id rồi chạy đúng script: phát hiện farming, quét user gián tiếp hoặc lấy referral UID. Cần duyệt.',
+  f:[['agent-hibingx','config/flows/farming.yaml','pipeline farming'],['platform-scraper','hibingx_bd_farming_main.py','phát hiện farming'],['platform-scraper','hibingx_bd_farming_inusers_main.py','user gián tiếp'],['platform-scraper','hibingx_bd_farming_referral_uid_main.py','referral UID']],
+  cmd:[['Qua agm','agm run hibingx.farming_form -p type=hibingx_bd_farming_detect -p lark_sheet_link=<link> -p sheet_name=Sheet1'],['Crawler trực tiếp','python hibingx_bd_farming_main.py --start 2026-12-01 --end 2026-12-15 --sheet-id <token> --sheet-name Sheet1']]},
+ kol:{where:`Worker nội bộ · điều phối: ${AGM_DIR} · crawler: ${PROD_DIR}`,
+  how:'agm tạo job hibingx.kol_databook_cycle lúc 11:00 ngày 1 và 16. Script chạy theo bước: 0 = đủ cả chu trình, 1 = cập nhật, 2 = thu số liệu, 3 = báo cáo.',
+  f:[['agent-hibingx','config/flows/kol_databook.yaml','lịch + pipeline'],['platform-scraper','hibingx_partner_kol_databook_main.py','databook KOL']],
+  cmd:[['Theo lịch','agm run hibingx.kol_databook_cycle -p mode=schedule'],['Crawler trực tiếp','python hibingx_partner_kol_databook_main.py --step 0 --end 2026-12-16']]},
+ chat:{where:`Worker nội bộ · ${AGM_DIR} · 3 tiến trình: agm daemon, agm serve, agm lark listen`,
+  how:'Cron mỗi 5 phút chạy agm_ensure.sh để giữ 3 tiến trình agm luôn sống. "agm lark listen" nhận tin Lark qua WebSocket; trợ lý chọn job trong catalog, xin duyệt nếu cần, xếp hàng cho "agm daemon" chạy và trả kết quả về đúng cuộc chat.',
+  f:[['agent-hibingx','src/agm/lark_ws.py','nhận tin Lark'],['agent-hibingx','src/agm/agent/orchestrator.py','trợ lý chọn job'],['agent-hibingx','config/jobs.yaml','catalog job được phép chạy'],['agent-hibingx','src/agm/daemon.py','lịch + hàng đợi']],
+  cmd:[['Nghe Lark','agm lark listen'],['Hàng đợi + lịch','agm daemon'],['Hỏi trợ lý từ dòng lệnh','agm --json agent ask "chạy VIP T70 tháng trước cho sheet XXXX"'],['Duyệt việc','agm approve grant <aid>']]},
+ health:{where:`Worker nội bộ · điều phối: ${AGM_DIR} · crawler: ${PROD_DIR} · script kiểm tra API: thư mục hibingx_api_check`,
+  how:'agm chạy kiểm tra UI 05:00/17:00, API 06:00/18:00 và phiên đăng nhập mỗi 2 ngày. Lỗi thành sự cố; heal xử lý theo playbook, chưa hết thì AI chẩn đoán và fix sửa mã trong sandbox.',
+  f:[['platform-scraper','health_check_hibingx.py','kiểm tra giao diện'],['platform-scraper','hibingx_auto_check_main.py','kiểm tra phiên'],['agent-hibingx','src/agm/heal.py','tự xử lý theo playbook'],['agent-hibingx','src/agm/fix.py','sửa mã có kiểm soát']],
+  cmd:[['Kiểm tra UI','python health_check_hibingx.py --phase 0'],['Kiểm tra API','bash scripts/hibingx_api_health.sh --max-wait 1200'],['Kiểm tra phiên','python hibingx_auto_check_main.py'],['Tự xử lý / sửa','agm heal apply <job id> · agm fix auto <incident id>']]},
+ lookup:{where:'Worker nội bộ · /home/n8n/telegram_lookup · tiến trình nền chạy liên tục',
+  how:'Bot Telegram chạy thường trực; mỗi tin nhắn BD gửi vào được tra trên X, YouTube, TikTok, Telegram rồi trả lời theo mục.',
+  f:[['platform-scraper','src/platforms/telegram_lookup/bot.py','bot Telegram'],['platform-scraper','src/platforms/telegram_lookup/lookup.py','tra từng nền tảng'],['platform-scraper','src/platforms/telegram_lookup/ai.py','AI nhận xét']],
+  cmd:[['Chạy bot','python -m src.platforms.telegram_lookup.bot']]},
+ tiktok:{where:'Worker nội bộ · dịch vụ systemd tiktok-kol (Node.js), chạy từ 12/12',
+  how:'systemd giữ dịch vụ chạy 24/7 và tự khởi động lại khi lỗi. Mỗi vòng: tìm theo từ khoá → lọc → chụp màn hình → AI thị giác chấm điểm → ghi sheet.',
+  f:[['tiktok_crawler','src/main.js','vòng lặp crawler'],['tiktok_crawler','deploy/tiktok-crawl.service.example','mẫu dịch vụ systemd'],['tiktok_crawler','config.json','từ khoá, ngưỡng']],
+  cmd:[['Xem dịch vụ','systemctl status tiktok-kol'],['Chạy thử 1 vòng','npm run once'],['Kiểm tra tài khoản','npm run accounts:check']]},
+ recruit:{where:'Chưa chạy · tên miền bot Lark đã trỏ về worker (cổng 8000) nhưng chưa có tiến trình',
+  how:'Khi bật: bot Lark nhận job, chạy crawler tuyển dụng song song trên Facebook, Instagram, Telegram, X rồi ghi workbook Lark.',
+  f:[['social-data-collection-and-analysis-for-trading-platforms','scripts/run_lark_recruitment_bot.py','bot Lark'],['social-data-collection-and-analysis-for-trading-platforms','scripts/recruitment_crawl.py','crawler'],['social-data-collection-and-analysis-for-trading-platforms','documents/LARK_RECRUITMENT_CRAWL.md','tài liệu']],
+  cmd:[['Chạy bot','python -m scripts.run_lark_recruitment_bot'],['Chạy crawler','python -m scripts.recruitment_crawl']]},
+ kpi:{where:'Chưa cài trên worker · repo có sẵn systemd service + timer mỗi 4 giờ',
+  how:'Khi cài: timer gọi CLI mỗi 4 giờ, đọc link bài trong Lark Base của tháng, kiểm tra từng bài Telegram và ghi kết quả.',
+  f:[['telegram-kpi-post-tracker','telegram_kpi_post_tracker/cli.py','CLI chính'],['telegram-kpi-post-tracker','deploy/systemd/telegram-kpi-post-tracker.timer','timer 4 giờ']],
+  cmd:[['Chạy một lượt','.venv/bin/python -m telegram_kpi_post_tracker.cli'],['Soát lại tháng','.venv/bin/python -m telegram_kpi_post_tracker.cli --month Oct --recheck']]},
+ llm:{where:'Worker nội bộ · /home/n8n/llm-router · cổng nội bộ 8091 (chưa mở ra ngoài)',
+  how:'Cron @reboot khởi động uvicorn khi máy chủ bật. Ứng dụng nội bộ gọi endpoint chuẩn OpenAI; router chọn model và chuyển tiếp.',
+  f:[['LLM_router','llm_router/server.py','server API'],['LLM_router','run.py','launcher run.sh / run.bat']],
+  cmd:[['Đang chạy trên worker','.venv/bin/python -m uvicorn llm_router.server:app --host 127.0.0.1 --port 8091'],['Chạy ở máy khác','./run.sh start 8091 · ./run.sh status']]},
+ vt:{where:'Máy cá nhân, chạy lệnh khi cần (không chạy thường trực)',
+  how:'Công cụ dòng lệnh: đưa vào file video, ra transcript đã chuẩn hoá, tóm tắt và video phụ đề.',
+  f:[['video_transcript','vtranscript/cli.py','CLI chính']],
+  cmd:[['Chép lời','vtranscript "video.mp4"'],['Kèm từ điển tên riêng','vtranscript "video.mp4" --glossary glossary.txt'],['Sổ tay tự học','vtranscript-sotay xem']]}
+};
+const REPOS = [
+ ['agent-hibingx','Điều phối agm: lịch, hàng đợi, gate, tự sửa, trợ lý Lark',AGM_DIR,'agm daemon · agm serve · agm lark listen (cron 5 phút giữ sống)'],
+ ['platform-scraper','Crawler HiBingX (báo cáo, VIP, hoa hồng, farming, KOL, health) + bot tra KOL Telegram',PROD_DIR + ' · /home/n8n/telegram_lookup','agm gọi từng script · bot Telegram chạy nền'],
+ ['tiktok_crawler','TikTok KOL lead crawler','Worker · dịch vụ tiktok-kol','systemd, 24/7'],
+ ['LLM_router','Cổng AI azdagLLM','/home/n8n/llm-router','uvicorn cổng 8091, cron @reboot'],
+ ['social-data-collection-and-analysis-for-trading-platforms','Crawler tuyển dụng qua Lark, social monitor','Chưa chạy','—'],
+ ['telegram-kpi-post-tracker','Kiểm tra bài KPI Telegram','Chưa cài trên worker','systemd timer 4 giờ (có sẵn)'],
+ ['video_transcript','vtranscript · chép lời video','Máy cá nhân','chạy lệnh khi cần']
+];
+const ghLink = (repo, path) => GH + repo + (path ? '/blob/main/' + path : '');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function srcHTML(id) {
+  const s = SRCINFO[id]; if (!s) return '';
+  const repos = [...new Set(s.f.map(x => x[0]))];
+  return `<div class="srcbox">
+    <div class="srch">MÃ NGUỒN · LỆNH CHẠY · KHI LỖI</div>
+    <div class="srcgrid">
+      <div><small>Repo</small>${repos.map(r => `<a href="${ghLink(r)}" target="_blank" rel="noopener">AZDAG-IT/${r}</a>`).join('<br>')}</div>
+      <div><small>Chạy ở đâu</small><span>${esc(s.where)}</span></div>
+      <div class="wide"><small>Cách chạy</small><span>${esc(s.how)}</span></div>
+      <div><small>File chính</small>${s.f.map(([r, p, d]) => `<a href="${ghLink(r, p)}" target="_blank" rel="noopener"><code>${esc(p)}</code></a> <span class="muted">· ${esc(d)}</span>`).join('<br>')}</div>
+      <div><small>Lệnh</small>${s.cmd.map(([d, c]) => `<div class="cmd"><span class="muted">${esc(d)}</span><code>${esc(c)}</code></div>`).join('')}</div>
+      ${liveFlowHTML(id)}
+      ${fixHTML(id)}
+    </div></div>`;
+}
+function buildSrcTab() {
+  const ST2 = {run: 'Đang chạy', ondemand: 'Theo yêu cầu', idle: 'Chưa chạy', cli: 'Chạy khi cần'};
+  const trig = f => (f.facts.find(x => x[0] === 'Kích hoạt') || ['', ''])[1];
+  const rows = ['hb', 'bd', 'tool'].map(tab => {
+    const fs = FL.filter(f => TABS[tab].g.includes(f.g));
+    return `<tr class="sep"><td colspan="5">${TABS[tab].name}</td></tr>` + fs.map(f => {
+      const s = SRCINFO[f.id], main = s.f.find(x => x[0] !== 'agent-hibingx') || s.f[0];
+      return `<tr data-f="${f.id}" data-t="${tab}"><td><b>${esc(f.title)}</b><br><span class="tag ${ST[f.st][0]}">${ST2[f.st]}</span></td>
+        <td>${[...new Set(s.f.map(x => x[0]))].map(r => `<a href="${ghLink(r)}" target="_blank" rel="noopener">${r}</a>`).join('<br>')}</td>
+        <td><a href="${ghLink(main[0], main[1])}" target="_blank" rel="noopener"><code>${esc(main[1])}</code></a></td>
+        <td><code>${esc(s.cmd[0][1])}</code></td><td>${esc(trig(f))}</td></tr>`;
+    }).join('');
+  }).join('');
+  document.getElementById('srcTable').innerHTML = `<thead><tr><th>Tính năng</th><th>Repo</th><th>File chính</th><th>Lệnh chạy</th><th>Kích hoạt</th></tr></thead><tbody>${rows}</tbody>`;
+  document.querySelectorAll('#srcTable tr[data-f]').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; switchView(tr.dataset.t); selectFlow(tr.dataset.f); });
+  document.getElementById('repoTable').innerHTML = `<thead><tr><th>Repo</th><th>Làm gì</th><th>Chạy ở đâu</th><th>Cách giữ chạy</th></tr></thead><tbody>` +
+    REPOS.map(([r, d, w, h]) => `<tr><td><a href="${ghLink(r)}" target="_blank" rel="noopener">AZDAG-IT/${r}</a></td><td>${esc(d)}</td><td><code>${esc(w)}</code></td><td>${esc(h)}</td></tr>`).join('') + '</tbody>';
+}
+
+/* KHI LỖI — triệu chứng → làm gì (lệnh chạy trong /home/n8n/agentic_manager với .venv/bin/agm) */
+const FIX = {
+ daily:[['Sáng không thấy ảnh báo cáo trong nhóm Performance','Xem nhóm Lark log (mọi lỗi đều vào đó). Trên worker: <code>agm --json jobs list --status failed</code> → <code>agm jobs log &lt;id&gt;</code>. Chạy lại cả ngày: <code>agm run report.daily -p date=YYYY-MM-DD</code>.'],
+  ['Đã thu số liệu xong nhưng lỗi khi ghi hoặc gửi (mã DELIVERY_…)','Không chạy lại crawler. Sửa nguyên nhân (quyền sheet, Lark…) rồi chỉ gửi lại: <code>agm deliver &lt;run id&gt; --mode live</code>.'],
+  ['Số liệu bất thường, bị chặn ở gate (mã GATE_…)','Không chạy lại liên tục. Xem log job, rồi soát lại ngày đó: <code>agm run report.daily_check -p date=YYYY-MM-DD</code>.']],
+ period:[['Thiếu báo cáo 2 tuần hoặc tháng','<code>agm --json jobs list --status failed</code> tìm job lỗi. Chạy lại kỳ: <code>agm run report.weekly -p start_date=… -p end_date=…</code> hoặc <code>agm run report.monthly</code>.'],
+  ['Báo cáo tháng sai số','Số tháng tính từ dữ liệu ngày đã lưu: kiểm tra báo cáo ngày của các ngày trong tháng trước (tab Báo cáo ngày).']],
+ vip:[['Job chạy dài (~95 phút) bị đứt giữa chừng','Hệ thống tự chạy lại 1 lần (mã INTERRUPTED). Vẫn lỗi thì gửi lại link sheet trên Lark.'],
+  ['Gửi link mà không thấy chạy','Job VIP cần duyệt: xem thẻ duyệt trong nhóm log, hoặc <code>agm approve list</code> → <code>agm approve grant &lt;aid&gt;</code>.']],
+ commission:[['Hoa hồng / Bonus lỗi','Xem <code>agm jobs log &lt;id&gt;</code>. Không bao giờ chạy song song (<code>--parallel</code>): chỉ một phiên HiBingX mỗi lúc.'],
+  ['Bonus cho sheet mới','Chạy thử trước với <code>-p no_write_back=true</code>, đúng rồi mới chạy ghi thật.'],
+  ['Partner export cần sửa mã','Mã nằm ở /home/n8n/.agm/worktrees/partner-export (chưa gộp main), sửa ở đó.']],
+ farming:[['Form báo lỗi đầu vào','Kiểm tra link Lark sheet (dạng /sheets/&lt;id&gt; hoặc /wiki/&lt;id&gt;) và tên sheet.'],
+  ['Bị chặn ở gate','Xem log job; kết quả farming cần người duyệt trước khi ghi, không tự chạy lại.']],
+ kol:[['Lịch ngày 1 / 16 lỗi','Chạy lại: <code>agm run hibingx.kol_databook_cycle -p mode=schedule</code>.'],
+  ['Chỉ hỏng bước báo cáo','Chạy riêng bước: <code>agm run hibingx.kol_databook -p step=3</code> (0 đủ · 1 cập nhật · 2 thu số liệu · 3 báo cáo).']],
+ chat:[['Trợ lý Lark không trả lời','Kiểm tra 3 tiến trình: <code>ps -ef | grep "agm "</code> (daemon, serve, lark listen). Cron mỗi 5 phút tự bật lại; chạy tay ngay: <code>/home/n8n/agm/agm_ensure.sh</code>.'],
+  ['Không chắc agm còn khoẻ','<code>.venv/bin/agm doctor</code> kiểm tra cấu hình, repo prod, Lark, cơ sở dữ liệu.']],
+ health:[['Có sự cố mới trong nhóm log','<code>agm incident list</code> → <code>agm incident show &lt;iid&gt;</code>. Hệ thống đã tự chẩn đoán và ghi vào ghi chú sự cố.'],
+  ['Log có "signing constant not found" hoặc mã 100003 / 100005','BingX đổi chữ ký API. Hệ thống tự giải lại (tối đa 1 lần / 6 giờ) — không sửa mã tay. Cần gấp: chạy lại job với đọc qua API, ví dụ nhắn trợ lý "chạy lại bằng API".'],
+  ['Hệ thống đã tạo bản sửa mã','Xem trước khi gộp: <code>agm fix diff &lt;fid&gt;</code>. Không đóng tay sự cố đang chờ bản sửa.']],
+ lookup:[['Bot không trả lời','<code>ps -ef | grep telegram_lookup</code>. Nếu không thấy, vào /home/n8n/telegram_lookup chạy lại <code>python -m src.platforms.telegram_lookup.bot</code>.'],
+  ['Bot báo hết lượt tra X','Là giới hạn chi phí (15 lượt/người, 60 lượt/ngày), không phải lỗi.']],
+ tiktok:[['Không có lead mới','<code>systemctl status tiktok-kol</code> và <code>journalctl -u tiktok-kol -n 100</code>. Khởi động lại: <code>sudo systemctl restart tiktok-kol</code>.'],
+  ['Lark báo captcha không giải được / tài khoản lỗi','<code>npm run accounts:check</code>, đăng nhập lại tài khoản: <code>npm run tiktok:login:profile -- --account=&lt;tên&gt;</code>.']],
+ recruit:[['Chưa chạy','Không có tiến trình nên chưa có gì để sửa. Muốn bật: xem documents/LARK_RECRUITMENT_CRAWL.md trong repo.']],
+ kpi:[['Chưa cài trên worker','Muốn bật: cài service + timer trong deploy/systemd của repo; chạy thử một lượt bằng lệnh CLI ở trên.']],
+ llm:[['Ứng dụng báo lỗi khi gọi AI','Xem log: <code>tail -n 100 /home/n8n/llm-router/run.log</code>. Kiểm tra tiến trình: <code>ps -ef | grep llm_router</code>.'],
+  ['Cần khởi động lại','Dừng tiến trình uvicorn llm_router, rồi trong /home/n8n/llm-router chạy lại lệnh ở trên (cron chỉ tự bật khi máy chủ khởi động lại).']],
+ vt:[['Kết quả chuẩn hoá chưa đúng','Chạy lại từ bước chuẩn hoá: <code>vtranscript "video.mp4" --redo normalize</code>; thêm tên riêng vào <code>--glossary</code>.'],
+  ['Sổ tay học sai','<code>vtranscript-sotay xoa "&lt;mục&gt;"</code> hoặc <code>vtranscript-sotay quay-lai</code>.']]
+};
+const ERRS = [
+ ['INTERRUPTED','Worker / daemon khởi động lại giữa chừng','Tự chạy lại 1 lần','Không cần làm gì'],
+ ['TIMEOUT · NETWORK_… · PAGE_LOAD_TIMEOUT','Mạng hoặc trang chậm','Tự chạy lại tối đa 2 lần','Lặp lại nhiều ngày → kiểm tra mạng worker'],
+ ['SESSION_EXPIRED · LOGIN_REQUIRED · CAPTCHA_…','Phiên HiBingX hết hạn','Tự đăng nhập lại, chạy lại 1 lần','Vẫn lỗi → chạy <code>agm run hibingx.session_check</code>, xem log'],
+ ['DIRECT_… · SIGN_…','BingX đổi chữ ký / cấu trúc dữ liệu','Chạy lại qua API; tự giải lại chữ ký','Không sửa mã tay; chờ hệ thống báo đã giải'],
+ ['API_… · NO_MATCHING_RESPONSE','Đọc qua API lỗi','Chạy lại qua giao diện (DOM)','Vẫn lỗi → hệ thống tự chẩn đoán, tạo bản sửa'],
+ ['CRAWL_STEP_ERRORS','Giao diện BingX đổi (nút, bảng)','Chạy lại qua API 1 lần','Vẫn lỗi → bản sửa mã tự tạo, người duyệt'],
+ ['DELIVERY_…','Đã có số liệu, lỗi khi ghi DB / sheet / gửi Lark','Dừng, mở sự cố','Sửa nguyên nhân rồi <code>agm deliver &lt;run&gt; --mode live</code>'],
+ ['GATE_…','Số liệu không qua kiểm tra chất lượng','Dừng, mở sự cố, AI chẩn đoán','Đọc ghi chú chẩn đoán; không chạy lại mù'],
+ ['Mã khác','Chưa có quy tắc','Dừng, mở sự cố, AI chẩn đoán','<code>agm incident show &lt;iid&gt;</code>']
+];
+function fixHTML(id) {
+  const f = FIX[id]; if (!f) return '';
+  return `<div class="wide"><small>Khi lỗi — làm gì</small>${f.map(([k, v]) => `<div class="fixrow"><b>${k}</b><span>${v}</span></div>`).join('')}</div>`;
+}
+function buildRunbook() {
+  document.getElementById('errTable').innerHTML = `<thead><tr><th>Mã lỗi (trong log / nhóm log)</th><th>Nghĩa là</th><th>Hệ thống tự làm</th><th>Người cần làm</th></tr></thead><tbody>` +
+    ERRS.map(([c, m, a, h]) => `<tr><td><code>${c}</code></td><td>${m}</td><td>${a}</td><td>${h}</td></tr>`).join('') + '</tbody>';
+  const all = Object.keys(TABS).flatMap(tab => FL.filter(f => TABS[tab].g.includes(f.g)).map(f => [tab, f]));
+  document.getElementById('fixTable').innerHTML = `<thead><tr><th>Tính năng</th><th>Triệu chứng</th><th>Làm gì</th></tr></thead><tbody>` +
+    all.map(([tab, f]) => (FIX[f.id] || []).map(([k, v], i) => `<tr data-f="${f.id}" data-t="${tab}">${i === 0 ? `<td rowspan="${FIX[f.id].length}"><b>${f.title}</b></td>` : ''}<td>${k}</td><td>${v}</td></tr>`).join('')).join('') + '</tbody>';
+  document.querySelectorAll('#fixTable tr[data-f]').forEach(tr => tr.onclick = e => { if (e.target.closest('a,code')) return; openFlow(tr.dataset.f); });
+}
+
+/* ===================== SỐ LIỆU TỰ CẬP NHẬT (stats.json, worker đẩy lên gist mỗi giờ) ===================== */
+const STATS_URL = 'stats.json';
+let LIVE = null;
+const SVC = {agm_daemon: 'agm daemon (lịch + hàng đợi)', agm_lark: 'agm lark listen (trợ lý Lark)', agm_serve: 'agm serve (API + dashboard)',
+  telegram_lookup: 'Bot tra KOL Telegram', tiktok_kol: 'TikTok KOL crawler', llm_router: 'Cổng AI azdagLLM'};
+const FLOW_SVC = {daily: ['agm_daemon'], period: ['agm_daemon'], vip: ['agm_daemon', 'agm_lark'], commission: ['agm_daemon', 'agm_lark'],
+  farming: ['agm_daemon', 'agm_lark'], kol: ['agm_daemon'], chat: ['agm_daemon', 'agm_lark', 'agm_serve'], health: ['agm_daemon'],
+  lookup: ['telegram_lookup'], tiktok: ['tiktok_kol'], llm: ['llm_router']};
+const STV = {succeeded: ['ok', 'đạt'], failed: ['bad', 'lỗi'], gate_blocked: ['warn', 'chặn ở gate'], cancelled: ['off', 'huỷ'], timeout: ['bad', 'quá giờ'], interrupted: ['warn', 'bị ngắt']};
+const fmtAt = ts => { const d = new Date(ts * 1000); return d.toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'}); };
+const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 60 ? `${m} phút trước` : m < 1440 ? `${Math.round(m / 60)} giờ trước` : `${Math.round(m / 1440)} ngày trước`; };
+function liveFlowHTML(id) {
+  if (!LIVE) return '';
+  const f = LIVE.flows[id], sv = FLOW_SVC[id] || [];
+  const svc = sv.map(k => `<span class="tag ${LIVE.services[k] ? 'ok' : 'warn'}">${LIVE.services[k] ? '●' : '○'} ${SVC[k]}${LIVE.services[k] ? '' : ' — KHÔNG CHẠY'}</span>`).join(' ');
+  const last = f && f.last ? `<span class="tag ${STV[f.last.status] ? STV[f.last.status][0] : ''}">${STV[f.last.status] ? STV[f.last.status][1] : f.last.status}</span> <code>${esc(f.last.job)}</code> · ${fmtAt(f.last.at)} (${ago(f.last.at)})${f.last.error_code ? ` · mã <code>${esc(f.last.error_code)}</code>` : ''}` : '';
+  if (!svc && !last) return '';
+  return `<div class="wide livebox"><small>Trạng thái lúc ${fmtAt(LIVE.generated_at)} — tự cập nhật mỗi giờ</small>
+    ${svc ? `<div>${svc}</div>` : ''}${last ? `<div style="margin-top:6px">Lần chạy gần nhất: ${last}</div>` : ''}
+    ${f && f.runs ? `<div style="margin-top:4px" class="muted">14 ngày: ${f.ok}/${f.runs} lượt đạt</div>` : ''}</div>`;
+}
+function applyLive() {
+  const k = document.querySelectorAll('.kpi b');
+  k[1].dataset.to = LIVE.kpi.schedules ?? k[1].dataset.to; k[2].dataset.to = LIVE.kpi.runs; k[3].dataset.to = LIVE.kpi.ok_pct;
+  const st = document.getElementById('livestamp');
+  const stale = Date.now() / 1000 - LIVE.generated_at > 3 * 3600;
+  st.innerHTML = `<span class="ldot ${stale ? 'stale' : ''}"></span>Số liệu cập nhật lúc <b>${fmtAt(LIVE.generated_at)}</b> (${ago(LIVE.generated_at)}) · worker tự đẩy mỗi giờ${stale ? ' · <b style="color:var(--out)">quá 3 giờ chưa cập nhật — kiểm tra cron trên worker</b>' : ''}`;
+  const sb = document.getElementById('svcBoard');
+  if (sb) sb.innerHTML = Object.keys(SVC).map(s => `<div class="svc ${LIVE.services[s] ? 'up' : 'down'}"><i></i><b>${SVC[s]}</b><span>${LIVE.services[s] ? 'đang chạy' : 'không chạy'}</span></div>`).join('') +
+    `<div class="svc info"><i></i><b>Sự cố 14 ngày</b><span>${LIVE.incidents.total} ghi nhận · ${LIVE.incidents.open} đang mở</span></div>` +
+    `<div class="svc info"><i></i><b>Đang chạy lúc này</b><span>${LIVE.running.length ? LIVE.running.map(esc).join(', ') : 'không có job'}</span></div>`;
+  if (fl.cur && view === 'ft') selectFlow(fl.cur);
+}
+fetch(STATS_URL + '?v=' + Math.floor(Date.now() / 600000), {cache: 'no-store'}).then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && d.flows) { LIVE = d; applyLive(); } }).catch(() => {});
+
+/* ===================== khung ===================== */
+let view = 'ov';
+function switchView(v) {
+  if (v === 'ft') v = 'hb';
+  const isFt = v in TABS;
+  view = isFt ? 'ft' : v;
+  if (isFt) { curTab = v; buildFlowList(); const g = TABS[v].g; selectFlow(lastFlow[v] || FL.find(f => g.includes(f.g)).id); }
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
+  viewStart = performance.now();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => switchView(b.dataset.v));
+const kpis = [...document.querySelectorAll('.kpi b')];
+function frame() {
+  const gt = clock(pageStart);
+  kpis.forEach((k, i) => k.textContent = Math.round(+k.dataset.to * easeOut(clamp((gt - i * .12) / 1.3))) + (k.dataset.suf || ''));
+  const t = clock(viewStart);
+  ({ov: renderOverview, ft: renderFlow, src: () => {}, fix: () => {}, sc: renderSchedule, op: renderOps})[view](t);
+  requestAnimationFrame(frame);
+}
+buildOverview(); buildSchedule(); buildOps(); buildSrcTab(); buildRunbook();
+{ const qf = FL.find(f => f.id === Q.get('f')); let qv = Q.get('view') || 'ov';
+  if (qf) { const tk = Object.keys(TABS).find(k => TABS[k].g.includes(qf.g)); lastFlow[tk] = qf.id; if (qv === 'ft') qv = tk; }
+  switchView(qv); }
+window.__ready = true; requestAnimationFrame(frame);
+</script>
+</body>
+</html>
